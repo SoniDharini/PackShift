@@ -72,8 +72,24 @@ export interface Benchmark {
   note: string
 }
 
+export interface DecisionSummary {
+  status: string
+  current_cost?: number | null
+  recommended_cost?: number | null
+  estimated_price_range?: number[] | null
+  recommended_material?: string | null
+  savings_per_unit?: number | null
+  total_savings?: number | null
+  current_material?: string | null
+  estimated_cost?: number | null
+  environmental_advantage?: string | null
+  suitability_status?: string | null
+  protection_note?: string | null
+  reason: string
+}
+
 export interface CostResult {
-  status: 'success' | 'needs_price' | 'needs_confirmation' | 'no_eligible_material'
+  status: string
   message: string
   baseline: { type: string; cost_per_box_inr: number; label: string } | null
   recommendation: MaterialView | null
@@ -89,6 +105,8 @@ export interface CostResult {
   data_sources: { name: string; url?: string; licence?: string; use?: string }[]
   dataset_available: boolean
   warnings: string[]
+  research_status?: string
+  cost_optimization?: DecisionSummary
 }
 
 export interface RecommendationOption {
@@ -115,6 +133,10 @@ export interface RecommendationResult {
   environmental_alternative?: RecommendationOption | null
   planning_note?: string
   recommendation_method?: string
+  research_status?: string
+  cost_optimization?: DecisionSummary
+  material_optimization?: DecisionSummary
+  sources?: string[]
   cost: CostResult
   material: { status: string; message: string; limitations: string[]; scoring: { weights: Record<string, number>; criteria: Record<string, string> } }
   data_sources: CostResult['data_sources']

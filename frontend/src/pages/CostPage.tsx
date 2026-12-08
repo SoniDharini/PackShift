@@ -4,7 +4,7 @@ import { focusInvalidField } from '../components/studio/DirtyNotice.tsx'
 import { Button, ButtonLink } from '../components/ui/Button.tsx'
 import { Field } from '../components/ui/Field.tsx'
 import { formatDims, formatMoney, formatNumber, formatSaving as savingText } from '../lib/format.ts'
-import { fetchCostOptimization, type Benchmark, type CostResult, type MaterialView } from '../services/optimizationService.ts'
+import { fetchCostOptimization, type CostResult, type MaterialView } from '../services/optimizationService.ts'
 import { useDesign } from '../state/DesignContext.tsx'
 import type { PackagingDesign } from '../types/packaging.ts'
 
@@ -94,50 +94,39 @@ function CostStudy({ design }: { design: PackagingDesign }) {
 
 function CostResultView({ result, quantity }: { result: CostResult; quantity: number }) {
   const best = result.recommendation
-  const kept = result.savings?.direction === 'increase'
-  const pending = [...result.needs_price, ...result.needs_confirmation].slice(0, 4)
+  const decision = result.cost_optimization
+  const failed = result.status === 'live_unavailable' || result.research_status === 'unavailable'
+  const saved = Boolean(result.savings && result.savings.direction === 'decrease')
   return (
     <>
       <section className="work-panel">
         <div className="section-intro">
-          <h2>{kept ? 'No lower-cost suitable alternative was found' : best ? 'Lowest-cost suitable material' : 'No cost recommendation yet'}</h2>
+          <h2>{failed ? 'Live research is unavailable' : saved ? 'Lower-cost option found' : best ? 'Cost comparison' : 'No lower-cost option established'}</h2>
           <p>{result.message}</p>
         </div>
+        <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Stat label="Current cost per box" value={result.baseline ? formatMoney(result.baseline.cost_per_box_inr) : decision?.current_cost != null ? formatMoney(decision.current_cost) : 'Not entered'} />
+          <Stat label="Estimated optimized cost" value={best?.unit_cost_inr != null ? formatMoney(best.unit_cost_inr) : decision?.recommended_cost != null ? formatMoney(decision.recommended_cost) : 'Not confirmed'} />
+          <Stat label="Potential savings per carton" value={saved ? savingText(result.savings, 'per_box_inr') : 'None established'} />
+          <Stat label={`Potential savings for ${formatNumber(quantity)} boxes`} value={saved ? savingText(result.savings, 'total_inr') : 'None established'} />
+        </dl>
         {best ? (
-          <>
-            <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <Stat label={result.baseline?.type === 'current_supplier_cost' ? 'Current cost per box' : 'Estimated current cost'} value={result.baseline ? formatMoney(result.baseline.cost_per_box_inr) : 'Not entered'} />
-              <Stat label={kept ? 'Alternative estimate per box' : 'Recommended cost per box'} value={best.unit_cost_inr === null ? '—' : formatMoney(best.unit_cost_inr)} />
-              <Stat label="Difference per box" value={savingText(result.savings, 'per_box_inr')} />
-              <Stat label={`Difference for ${formatNumber(quantity)} boxes`} value={savingText(result.savings, 'total_inr')} />
-            </dl>
-            <div className="mt-4 rounded-lg border border-line p-3 text-sm leading-6">
-              <p className="font-semibold">{best.material_name}</p>
-              <p className="text-secondary">{configuration(best)}</p>
-              {best.explanation ? <p className="mt-1 text-secondary">{best.explanation}</p> : null}
-              <p className="mt-1 text-secondary">Price basis: {best.cost.pricing_basis}. {result.pricing_note}</p>
-            </div>
-            {result.baseline?.type === 'estimated_selected_material' ? <p className="mt-3 text-xs leading-5 text-secondary">{result.baseline.label}</p> : null}
-          </>
-        ) : null}
-        {result.missing_information.length ? (
-          <div className="mt-4">
-            <h3 className="text-sm font-semibold">What we still need</h3>
-            <ul className="mt-1 list-disc space-y-1 pl-5 text-sm leading-6 text-secondary">{result.missing_information.map((item) => <li key={item}>{item}</li>)}</ul>
+          <div className="mt-4 rounded-lg border border-line p-3 text-sm leading-6">
+            <p className="font-semibold">{best.material_name}</p>
+            {best.explanation ? <p className="mt-1 text-secondary">{best.explanation}</p> : null}
           </div>
         ) : null}
+        {failed ? <p className="mt-3 text-sm text-secondary">Try again in a moment. Your current cost is shown above as recorded, not as a new optimized price.</p> : null}
       </section>
 
-      {result.alternatives.length || pending.length ? (
+      {result.alternatives.length ? (
         <section className="work-panel">
-          <div className="section-intro"><h2>Other materials</h2></div>
+          <div className="section-intro"><h2>Other priced options</h2></div>
           <ul className="divide-y divide-line border-y border-line">
-            {[...result.alternatives, ...pending].map((view) => <MaterialRow key={view.material_id} view={view} />)}
+            {result.alternatives.map((view) => <MaterialRow key={view.material_id} view={view} />)}
           </ul>
         </section>
       ) : null}
-
-      {result.market_benchmarks.length ? <Benchmarks items={result.market_benchmarks} /> : null}
 
       <details className="work-panel">
         <summary className="cursor-pointer font-semibold">View Cost Details</summary>
@@ -167,7 +156,7 @@ function CostResultView({ result, quantity }: { result: CostResult; quantity: nu
 }
 
 function MaterialRow({ view }: { view: MaterialView }) {
-  const price = view.unit_cost_inr === null ? (view.cost.status === 'below_minimum_order' ? view.cost.message : 'Needs supplier price') : `${formatMoney(view.unit_cost_inr)} per box`
+  const price = view.unit_cost_inr === null ? (view.cost.status === 'below_minimum_order' ? view.cost.message : 'Price not confirmed') : `${formatMoney(view.unit_cost_inr)} per box`
   return (
     <li className="py-3 text-sm">
       <div className="flex flex-wrap justify-between gap-2">
@@ -176,32 +165,6 @@ function MaterialRow({ view }: { view: MaterialView }) {
       </div>
       <p className="mt-0.5 leading-6 text-secondary">{view.compatibility.label}{view.compatibility.status === 'unverified' && view.compatibility.reasons[0] ? `: ${view.compatibility.reasons[0]}` : ''}</p>
     </li>
-  )
-}
-
-function Benchmarks({ items }: { items: Benchmark[] }) {
-  return (
-    <section className="work-panel">
-      <div className="section-intro">
-        <h2>Similar ready-made boxes</h2>
-        <p>Online prices for stock boxes that fit the inside size. A price guide only: strength is not listed and sizes may be outside sizes.</p>
-      </div>
-      <ul className="divide-y divide-line border-y border-line">
-        {items.map((item) => (
-          <li key={`${item.product_name}-${item.pack_quantity}`} className="py-3 text-sm">
-            <div className="flex flex-wrap justify-between gap-2">
-              <p className="min-w-0 font-semibold">{item.ply ? `${item.ply}-ply box` : 'Box'}, {formatAxis(item.size_mm)}</p>
-              <p className="font-semibold tabular-nums">{formatMoney(item.price_per_box_inr)} per box</p>
-            </div>
-            <p className="mt-0.5 leading-6 text-secondary">
-              In packs of {formatNumber(item.pack_quantity)} · {formatNumber(item.extra_space_percent)}% more space than needed · {item.price_note}
-              {item.source_url ? <> · <a className="underline" href={item.source_url} target="_blank" rel="noreferrer">Source</a></> : null}
-            </p>
-          </li>
-        ))}
-      </ul>
-      <p className="mt-3 text-xs text-secondary">{items[0]?.source}</p>
-    </section>
   )
 }
 
@@ -241,9 +204,4 @@ function money(value: unknown) {
 
 function formatAxis(size: { length: number; width: number; height: number }) {
   return formatDims({ l: size.length, w: size.width, h: size.height })
-}
-
-function configuration(view: MaterialView) {
-  const { board_thickness_mm: thickness, outer_mm: outer, ply } = view.configuration
-  return [ply ? `${ply}-ply` : null, thickness ? `${formatNumber(thickness)} mm board` : null, outer ? `outside ${formatAxis(outer)}` : null].filter(Boolean).join(' · ')
 }

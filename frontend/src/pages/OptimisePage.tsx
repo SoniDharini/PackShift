@@ -6,7 +6,7 @@ import { focusInvalidField } from '../components/studio/DirtyNotice.tsx'
 import { Button, ButtonLink } from '../components/ui/Button.tsx'
 import { Segmented } from '../components/ui/Field.tsx'
 import { MaterialSelect } from '../components/ui/MaterialSelect.tsx'
-import { formatDims, formatMoney, formatNumber, formatSaving } from '../lib/format.ts'
+import { formatDims, formatMoney, formatSaving } from '../lib/format.ts'
 import { materialName, materialNameError } from '../lib/studyInputs.ts'
 import { fetchRecommendations, type MaterialPreference, type RecommendationOption, type RecommendationResult } from '../services/optimizationService.ts'
 import { useDesign } from '../state/DesignContext.tsx'
@@ -108,60 +108,60 @@ function MaterialStudy({ design }: { design: PackagingDesign }) {
       </form>
 
       <div aria-live="polite" className="space-y-6">
-        {loading ? <p className="text-sm text-secondary">Comparing materials. This may take a moment if the service is waking up.</p> : null}
+        {loading ? <p className="text-sm text-secondary">Searching live packaging sources. This usually takes under 20 seconds.</p> : null}
         {!loading && error ? <p role="alert" className="work-panel text-sm text-danger">{error} Your details are still here.</p> : null}
-        {!loading && !error && result ? <Recommendations result={result} changed={changed} /> : null}
+        {!loading && !error && result ? <Recommendations result={result} changed={changed} currentMaterial={name} /> : null}
       </div>
     </>
   )
 }
 
-function Recommendations({ result, changed }: { result: RecommendationResult; changed: boolean }) {
-  const pending = [...result.cost.needs_price, ...result.cost.needs_confirmation]
+function heading(result: RecommendationResult) {
+  if (result.status === 'live_unavailable' || result.research_status === 'unavailable') return 'Live research is unavailable'
+  if (result.status === 'already_suitable' || result.material_optimization?.status === 'already_suitable') return 'Keep your current material'
+  if (result.status === 'barrier_retained') return 'Keep your current packaging'
+  if (result.options.length) return 'Recommended materials'
+  return 'No better material established'
+}
+
+function Recommendations({ result, changed, currentMaterial }: { result: RecommendationResult; changed: boolean; currentMaterial: string }) {
+  const material = result.material_optimization
+  const failed = result.status === 'live_unavailable' || result.research_status === 'unavailable'
   return (
     <>
       <section className="work-panel">
         <div className="section-intro">
-          <h2>{result.status === 'live_unavailable' ? 'Live research is unavailable' : result.status === 'already_sustainable' ? 'Keep your current material' : result.options.length ? 'Recommended materials' : result.status === 'already_lowest_cost' || result.status === 'barrier_retained' ? 'Keep your current packaging' : 'No verified alternative yet'}</h2>
+          <h2>{heading(result)}</h2>
           <p>{changed ? 'Showing the last search. Select Find Better Material to apply your changes.' : result.message}</p>
         </div>
+        {!failed ? (
+          <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+            <Stat label="Current material" value={material?.current_material || currentMaterial || 'Not entered'} />
+            <Stat label="Recommended material" value={material?.recommended_material || result.options[0]?.material_name || 'No change'} />
+            <Stat label="Estimated cost" value={material?.estimated_cost == null ? 'Not confirmed' : formatMoney(material.estimated_cost)} />
+            <Stat label="Protection note" value={material?.protection_note || result.options[0]?.limitations[0] || 'None listed'} />
+          </dl>
+        ) : null}
+        {failed ? <p className="mt-3 text-sm text-secondary">Try again in a moment. Your carton design is unchanged.</p> : null}
         {result.options.length ? (
-          <ul className="grid gap-4 lg:grid-cols-3">
+          <ul className="mt-4 grid gap-4 lg:grid-cols-3">
             {result.options.map((option) => <OptionCard key={option.material_id} option={option} />)}
           </ul>
-        ) : (
-          <div className="space-y-3 text-sm leading-6 text-secondary">
-            {result.status === 'live_unavailable' ? <p>Use Find Better Material to try again.</p> : null}
-            {result.cost.missing_information.length && result.status !== 'live_unavailable' ? <ul className="list-disc space-y-1 pl-5">{result.cost.missing_information.map((item) => <li key={item}>{item}</li>)}</ul> : null}
-            {result.environmental_alternative ? (
-              <p>
-                {result.environmental_alternative.material_name} is a separate paper-based planning option
-                {result.environmental_alternative.unit_cost_inr == null ? '' : ` at ${formatMoney(result.environmental_alternative.unit_cost_inr)} per carton`}.
-                {' '}It costs more than the current pack, so it is not a cost saving. Recycled content is not certified.
-              </p>
-            ) : null}
-            {result.planning_note ? <p>{result.planning_note}</p> : null}
-            {pending.length ? <p>{formatNumber(pending.length)} material{pending.length === 1 ? '' : 's'} could work but need supplier details first: {pending.slice(0, 4).map((view) => view.material_name).join('; ')}.</p> : null}
-            {result.cost.market_benchmarks.length ? <ButtonLink to="/cost" variant="secondary">See Ready-Made Box Prices</ButtonLink> : null}
-          </div>
-        )}
+        ) : null}
       </section>
       <details className="work-panel">
         <summary className="cursor-pointer font-semibold">View Details</summary>
         <div className="mt-4 space-y-4 text-sm leading-6 text-secondary">
-          <div>
-            {result.options.some((option) => option.sustainability_score != null) ? <h3 className="font-semibold text-forest">How the sustainability score works</h3> : null}
-            {result.options.some((option) => option.sustainability_score != null) ? <p>{Object.entries(result.material.scoring.weights).map(([key, weight]) => `${result.material.scoring.criteria[key] ?? key} ${Math.round(weight * 100)}%`).join(' · ')}</p> : null}
-          </div>
-          <ul className="list-disc space-y-1 pl-5">{result.material.limitations.map((item) => <li key={item}>{item}</li>)}</ul>
+          {material?.environmental_advantage ? <p>Environmental evidence: {material.environmental_advantage}</p> : null}
           {result.cost.not_suitable.length ? (
             <div>
               <h3 className="font-semibold text-forest">Not suitable</h3>
               <ul className="space-y-1">{result.cost.not_suitable.map((view) => <li key={view.material_id}>{view.material_name}: {view.compatibility.reasons[0]}</li>)}</ul>
             </div>
           ) : null}
-          {result.warnings.length ? <ul className="list-disc pl-5">{result.warnings.map((item) => <li key={item}>{item}</li>)}</ul> : null}
-          {result.data_sources.length ? <p>Data: {result.data_sources.map((source) => source.name).join('; ')}.</p> : null}
+          {(result.sources?.length || result.data_sources.length) ? (
+            <p>Sources: {(result.sources?.length ? result.sources : result.data_sources.map((source) => source.url || source.name)).join('; ')}.</p>
+          ) : null}
           {result.options.some((option) => option.pricing_basis) ? <p>Price basis: {result.options.map((option) => option.pricing_basis).filter(Boolean).join(' ')}</p> : null}
         </div>
       </details>
@@ -170,7 +170,6 @@ function Recommendations({ result, changed }: { result: RecommendationResult; ch
 }
 
 function OptionCard({ option }: { option: RecommendationOption }) {
-  const { board_thickness_mm: thickness, outer_mm: outer } = option.configuration
   return (
     <li className="flex min-w-0 flex-col rounded-xl border border-line p-4">
       <div className="flex flex-wrap gap-1.5">
@@ -178,17 +177,18 @@ function OptionCard({ option }: { option: RecommendationOption }) {
       </div>
       <h3 className="mt-3 font-semibold">{option.material_name}</h3>
       <dl className="mt-2 space-y-1 text-sm">
-        <Row label="Cost per box" value={option.unit_cost_inr === null ? 'Price not verified' : formatMoney(option.unit_cost_inr)} />
+        <Row label="Cost per box" value={option.unit_cost_inr === null ? 'Price not confirmed' : formatMoney(option.unit_cost_inr)} />
         <Row label="Compared with now" value={formatSaving(option.savings, 'per_box_inr')} />
-        {option.sustainability_score !== null ? <Row label="Sustainability score" value={`${option.sustainability_score.toFixed(1)} / 100`} /> : null}
-        {thickness ? <Row label="Board" value={`${formatNumber(thickness)} mm${outer ? `, outside ${formatDims({ l: outer.length, w: outer.width, h: outer.height })}` : ''}`} /> : null}
       </dl>
       {option.environmental_benefit ? <p className="mt-3 text-sm leading-6">{option.environmental_benefit}</p> : null}
       <p className="mt-2 text-sm leading-6 text-secondary">{option.explanation}</p>
-      {option.pricing_basis ? <p className="mt-2 text-xs leading-5 text-secondary">{option.pricing_basis}</p> : null}
       <p className="mt-auto pt-3 text-xs leading-5 text-secondary">{option.limitations[0]}</p>
     </li>
   )
+}
+
+function Stat({ label, value }: { label: string; value: string }) {
+  return <div className="min-w-0"><dt className="text-sm text-secondary">{label}</dt><dd className="mt-1 break-words font-semibold">{value}</dd></div>
 }
 
 function Row({ label, value }: { label: string; value: string }) {

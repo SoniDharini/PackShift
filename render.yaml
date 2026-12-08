@@ -25,17 +25,19 @@ services:
       - key: GROQ_API_KEY
         sync: false
       - key: GROQ_MODEL
-        value: openai/gpt-oss-120b
+        value: openai/gpt-oss-20b
       - key: GROQ_ENABLED
         value: "true"
       - key: GROQ_TIMEOUT_SECONDS
-        value: "60"
+        value: "15"
       - key: GROQ_MAX_COMPLETION_TOKENS
-        value: "3000"
+        value: "1500"
       - key: GROQ_BROWSER_SEARCH_ENABLED
         value: "true"
       - key: GROQ_REASONING_EFFORT
-        value: medium
+        value: low
+      - key: GROQ_RESEARCH_DEADLINE_SECONDS
+        value: "25"
 
   - type: web
     name: packshift-web

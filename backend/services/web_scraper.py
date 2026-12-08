@@ -7,7 +7,9 @@ Redirects are checked one hop at a time. Page text is data, not instructions.
 from __future__ import annotations
 
 import ipaddress
+import json
 import socket
+from typing import Any
 from urllib.parse import urljoin, urlparse
 from urllib.robotparser import RobotFileParser
 
@@ -15,8 +17,48 @@ import requests
 from bs4 import BeautifulSoup
 
 MAX_BYTES = 200_000
-TIMEOUT = (5, 10)
+TIMEOUT = (3, 6)
 USER_AGENT = "PackShiftResearch/1.0"
+
+
+def _number(value: Any) -> float | None:
+    try:
+        number = float(str(value).replace(",", "").strip())
+    except (TypeError, ValueError):
+        return None
+    return number if number > 0 else None
+
+
+def structured_prices(soup: BeautifulSoup) -> list[dict[str, Any]]:
+    """Prices a page publishes as product data: JSON-LD offers, price meta tags and itemprop=price."""
+    found: list[dict[str, Any]] = []
+    for tag in soup.find_all("script", type="application/ld+json"):
+        try:
+            stack = [json.loads(tag.string or "")]
+        except (TypeError, ValueError):
+            continue
+        while stack and len(found) < 20:
+            node = stack.pop()
+            if isinstance(node, list):
+                stack.extend(node)
+            elif isinstance(node, dict):
+                currency = str(node.get("priceCurrency") or "").upper()
+                for field in ("price", "lowPrice", "highPrice"):
+                    amount = _number(node.get(field))
+                    if amount:
+                        found.append({"amount": amount, "currency": currency, "source": "json_ld"})
+                stack.extend(value for value in node.values() if isinstance(value, (dict, list)))
+    for prefix in ("product:price", "og:price"):
+        tag = soup.find("meta", attrs={"property": f"{prefix}:amount"})
+        amount = _number(tag.get("content")) if tag else None
+        if amount:
+            unit = soup.find("meta", attrs={"property": f"{prefix}:currency"})
+            found.append({"amount": amount, "currency": str(unit.get("content") if unit else "").upper(), "source": "meta"})
+    for tag in soup.find_all(attrs={"itemprop": "price"})[:5]:
+        amount = _number(tag.get("content") or tag.get_text())
+        if amount:
+            found.append({"amount": amount, "currency": "", "source": "itemprop"})
+    return [item for item in found if item["currency"] in {"", "INR"}]
 
 
 def is_public_http_url(url: str) -> bool:
@@ -55,7 +97,7 @@ def _robots_allow(url: str) -> bool:
     return parser.can_fetch(USER_AGENT, url)
 
 
-def fetch_public_text(url: str) -> dict[str, str]:
+def fetch_public_text(url: str) -> dict[str, Any]:
     current = url
     for _ in range(3):
         if not is_public_http_url(current):
@@ -80,6 +122,10 @@ def fetch_public_text(url: str) -> dict[str, str]:
                 break
             chunks.append(chunk)
         html = b"".join(chunks).decode(response.encoding or "utf-8", errors="replace")
-        text = " ".join(BeautifulSoup(html, "html.parser").get_text(" ", strip=True).split())
-        return {"ok": "true", "url": current, "text": text[:20000], "error": ""}
+        soup = BeautifulSoup(html, "html.parser")
+        prices = structured_prices(soup)
+        for tag in soup(["script", "style", "noscript"]):
+            tag.decompose()
+        text = " ".join(soup.get_text(" ", strip=True).split())
+        return {"ok": "true", "url": current, "text": text[:20000], "error": "", "prices": prices}
     return {"ok": "false", "url": current, "text": "", "error": "too_many_redirects"}
