@@ -23,4 +23,6 @@ dist/
 .env
 .env.*
 !.env.example
+.groq_cache.json
+.groq_usage.json
 *.log

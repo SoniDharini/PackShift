@@ -1,0 +1,36 @@
+{
+  "version": "2026-12-08",
+  "notice": "PackShift recommendation policy. These weights are a product decision, not an industry sustainability certification.",
+  "sustainability_weights": {
+    "carbon": 0.35,
+    "recyclability": 0.25,
+    "recycled_content": 0.2,
+    "weight": 0.2
+  },
+  "improvement_threshold": {
+    "cost_percent": 2,
+    "sustainability_points": 2,
+    "note": "PackShift avoids recommending a replacement for a difference smaller than this. It is not an engineering standard."
+  },
+  "balance_weights": {
+    "cost": 0.5,
+    "sustainability": 0.5
+  },
+  "recyclability_scores": {
+    "widely_recyclable": 100,
+    "recyclable_where_facilities_exist": 50,
+    "not_recyclable": 0
+  },
+  "carton_engine_categories": ["corrugated_board", "paperboard"],
+  "carton_engine_box_styles": ["rsc"],
+  "comparable_carbon_unit": "kg CO2e/kg",
+  "warm_end_of_life": {
+    "baseline_pathway": "landfilling_national_average",
+    "alternate_pathway": "recycling"
+  },
+  "benchmarks": {
+    "max_results": 3,
+    "max_volume_ratio": 2.5
+  },
+  "max_recommendations": 3
+}

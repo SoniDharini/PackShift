@@ -1,118 +1,140 @@
-import { formatArea, formatBlank, formatCm3, formatDims, formatLitres, formatMoney, formatMm, formatPct } from '../../lib/format.ts'
+import { AlertCircle, ArrowLeft } from 'lucide-react'
+import { evaluatePackaging } from '../../lib/evaluatePackaging.ts'
+import { formatArea, formatBlank, formatDims, formatLitres, formatMoney, formatNumber, formatPct, formatSaving } from '../../lib/format.ts'
+import type { AutoResult } from '../../services/optimizationService.ts'
 import { useDesign } from '../../state/DesignContext.tsx'
-import { ButtonLink } from '../ui/Button.tsx'
-import { PackEvaluationCard } from '../compare/PackEvaluationCard.tsx'
-import { DirtyNotice } from './DirtyNotice.tsx'
+import { BeforeAfter } from '../compare/BeforeAfter.tsx'
+import { WhyDesign } from '../compare/WhyDesign.tsx'
+import { Button, ButtonLink } from '../ui/Button.tsx'
+import { DesignCanvas } from './DesignCanvas.tsx'
 
-function Row({ label, value, loading }: { label: string; value: string; loading?: boolean }) {
+export function SpecPanel({ onEdit, recommendation = null }: { onEdit: () => void; recommendation?: AutoResult | null }) {
+  const { committedDesign: design, comparisons } = useDesign()
+  if (!design) return null
+  const advice = evaluatePackaging(design, comparisons)
+  const warning = advice.dimensionStatus === 'UNDERSIZED' || advice.dimensionStatus === 'INSUFFICIENT_INFORMATION'
+  const existing = design.existing
+  const keep = recommendation?.decision === 'keep_existing' && existing
+  const recommendedSize = keep ? (advice.existingOuter ?? existing.size) : advice.proposedOuter
+  const recommendedUnit = (keep
+    ? (recommendation?.recommended_material?.unit_cost_inr ?? existing.unitCost)
+    : (recommendation?.recommended_material?.unit_cost_inr ?? design.unitCost)) ?? design.unitCost
+  const recommendedOrder = (keep
+    ? (recommendation?.recommended_material?.order_cost_inr ?? existing.unitCost * design.quantity)
+    : (recommendation?.recommended_material?.order_cost_inr ?? design.orderCost)) ?? design.orderCost
+  const recommendedMaterial = keep
+    ? (existing.materialLabel || recommendation?.recommended_material?.material_name)
+    : (recommendation?.recommended_material?.material_name ?? design.material.name)
+  const unitChange = keep ? 0 : advice.cost.perUnitDifference
+  const details = [
+    ['Inside size', formatDims(design.internal)],
+    ['Outside size', formatDims(design.external)],
+    ['Box style', design.structure],
+    ['Cardboard thickness', `${formatNumber(design.thickness)} mm`],
+    ['Flat layout', formatBlank(design.blankLength, design.blankWidth)],
+    ['Cardboard per box', formatArea(design.blankAreaM2)],
+    ['Inside volume', formatLitres(design.internalVolume)],
+    ['Outside volume', formatLitres(design.externalVolume)],
+    ['Unused space inside', formatPct(design.emptySpacePct)],
+    ['Product placement', 'Centered, in the orientation entered'],
+  ]
+
   return (
-    <div className="flex items-baseline justify-between gap-3 border-b border-line/80 py-2 text-sm last:border-b-0">
-      <dt className="text-secondary">{label}</dt>
-      <dd className="text-right font-medium tabular-nums text-forest">
-        {loading ? <span className="inline-block h-4 w-16 animate-pulse rounded bg-line" /> : value}
-      </dd>
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div className="max-w-3xl">
+          <p className="text-sm font-medium text-secondary">{design.productName}</p>
+          <h2 className="mt-1 font-display text-2xl font-semibold sm:text-3xl">Your Packaging Design Is Ready</h2>
+          <p className="mt-2 text-sm leading-6 text-secondary">
+            {recommendation?.decision === 'research_unavailable' ? recommendation.message : keep ? <><strong className="font-semibold text-forest">Keep your existing packaging.</strong> {recommendation?.message}</> : existing ? <><strong className="font-semibold text-forest">{advice.headline}.</strong> {advice.why}</> : 'This box is sized for your product and the extra space you entered.'}
+          </p>
+        </div>
+        <Button variant="secondary" onClick={onEdit}><ArrowLeft className="size-4" aria-hidden="true" /> Edit Details</Button>
+      </header>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <section className="work-panel lg:col-start-2 lg:row-start-1">
+          <h3 className="text-sm font-medium text-secondary">Recommended packaging size</h3>
+          <p className="mt-1 break-words font-display text-2xl font-semibold tabular-nums">{formatDims(recommendedSize)}</p>
+          <p className="mt-1 text-sm text-secondary">Outside size, including the box walls</p>
+          <dl className="mt-4 divide-y divide-line">
+            {[
+              ['Inside space', formatDims(design.internal)],
+              ['Recommended material', recommendedMaterial ?? design.material.name],
+              ['Extra space per side', `${formatNumber(design.clearance)} mm`],
+              ['Estimated cost per box', formatMoney(recommendedUnit)],
+              ['Number of boxes', formatNumber(design.quantity)],
+              ['Estimated total', formatMoney(recommendedOrder)],
+            ].map(([label, value]) => <ResultRow key={label} label={label} value={value} />)}
+          </dl>
+        </section>
+        <section className="min-w-0 overflow-hidden rounded-xl border border-line lg:col-start-1 lg:row-start-1" aria-label="Packaging preview">
+          <DesignCanvas committed />
+        </section>
+      </div>
+      {existing ? (
+        <section className="work-panel">
+          <div className="section-intro"><h2>Current box vs. recommendation</h2></div>
+          <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <ResultRow label={`Current box (${advice.existingOuter ? 'outside' : 'as measured'})`} value={formatDims(advice.existingOuter ?? existing.size)} />
+            <ResultRow label="Recommended (outside)" value={formatDims(recommendedSize)} />
+            <ResultRow label="Outside volume difference" value={keep ? 'No change' : advice.volumeChangePercent === null ? 'Outside size not known' : advice.volumeValue} />
+            <ResultRow label="Estimated cost difference per box" value={unitChange === null ? 'Not available' : unitChange === 0 ? 'No change' : `${formatMoney(Math.abs(unitChange))} ${unitChange < 0 ? 'less' : 'more'}`} />
+          </dl>
+          <p className="mt-4 text-sm leading-6 text-secondary">{keep ? recommendation?.explanation : advice.recommendation}</p>
+        </section>
+      ) : null}
+      {recommendation ? (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <section className="work-panel">
+            <div className="section-intro"><h2>Cost Optimization</h2><p>{recommendation.message}</p></div>
+            <dl className="grid gap-3 sm:grid-cols-2">
+              <ResultRow label="Current cost per carton" value={recommendation.current_unit_cost_inr == null ? 'Not entered' : formatMoney(recommendation.current_unit_cost_inr)} />
+              <ResultRow label="Recommended cost per carton" value={recommendedUnit == null ? 'Not available' : formatMoney(recommendedUnit)} />
+            </dl>
+            {recommendation.savings ? <p className="mt-3 text-sm font-semibold">{formatSaving(recommendation.savings, 'per_box_inr')} · {formatSaving(recommendation.savings, 'total_inr')} for this order</p> : null}
+            {recommendation.extra_cost && recommendation.alternative ? (
+              <p className="mt-3 text-sm leading-6 text-secondary">
+                {recommendation.alternative.material_name} is a separate planning estimate at {formatMoney(recommendation.alternative.unit_cost_inr ?? 0)} per carton.
+                That is {formatSaving(recommendation.extra_cost, 'per_box_inr')} · {formatSaving(recommendation.extra_cost, 'total_inr')} for this order, so it is not the recommendation.
+              </p>
+            ) : null}
+          </section>
+          <section className="work-panel">
+            <div className="section-intro"><h2>Material Recommendation</h2><p>{recommendedMaterial ?? 'No material could be confirmed.'}</p></div>
+            <p className="text-sm leading-6 text-secondary">
+              {existing ? `Current material: ${existing.materialLabel}. ` : ''}
+              {recommendation.material_reason ?? recommendation.explanation}
+            </p>
+          </section>
+        </div>
+      ) : null}
+      <div className={`flex items-start gap-2 rounded-lg border p-3 text-sm leading-6 ${warning || design.fragility === 'high' ? 'border-amber/40 bg-amber/10' : 'border-line bg-white'}`}>
+        <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <p>These are planning estimates, not supplier quotes or manufacturing specifications. {design.fragility === 'high' ? 'Test cushioning and protection before shipping this fragile product.' : 'Shipping protection has not been tested.'}</p>
+      </div>
+      <details className="work-panel">
+        <summary className="cursor-pointer font-semibold">View Technical Details</summary>
+        <div className="mt-4 space-y-5">
+          <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {details.map(([label, value]) => <ResultRow key={label} label={label} value={value} />)}
+          </dl>
+          {existing ? <BeforeAfter design={design} /> : null}
+          <WhyDesign design={design} />
+        </div>
+      </details>
+      <div className="flex flex-wrap gap-3">
+        <ButtonLink to="/cost" variant="secondary">Reduce Packaging Cost</ButtonLink>
+        <ButtonLink to="/optimise" variant="secondary">Find Sustainable Material</ButtonLink>
+      </div>
     </div>
   )
 }
 
-export function SpecPanel() {
-  const { committedDesign, comparisons, status, generatedAt, formError, optimiseResult, optimiseLoading } = useDesign()
-  const loading = status === 'loading'
-  const design = committedDesign
-  const time = new Date(generatedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
-
+function ResultRow({ label, value }: { label: string; value: string }) {
   return (
-    <aside className="scroll-thin relative flex h-full min-h-0 flex-col overflow-y-auto bg-white">
-      <div className="border-b border-line px-4 py-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-secondary">Specification</p>
-        <h2 className="mt-1 font-display text-lg font-semibold">{design?.productName ?? 'No design yet'}</h2>
-      </div>
-      <div className="space-y-4 px-4 py-4">
-        <DirtyNotice compact />
-        {formError ? <p className="text-sm text-danger">{formError}</p> : null}
-        <p className="sr-only" aria-live="polite">
-          {loading ? 'Generating packaging design.' : design ? `Specification ready. Internal ${formatDims(design.internal)}.` : ''}
-        </p>
-        {design ? (
-          <>
-            <PackEvaluationCard design={design} evaluation={optimiseResult?.evaluation ?? null} checking={optimiseLoading} peers={comparisons} compact />
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-secondary">Packaging specification</p>
-              <p className="mt-1 font-display text-2xl font-semibold tabular-nums tracking-tight">{loading ? '—' : formatDims(design.internal)}</p>
-              <p className="mt-1 text-xs text-secondary">Inside size · {design.structure}</p>
-            </div>
-            <dl>
-              <Row label="Outside size" value={formatDims(design.external)} loading={loading} />
-              <Row label="Material" value={design.material.name} loading={loading} />
-              <Row label="Board thickness" value={formatMm(design.thickness)} loading={loading} />
-              <Row label="Clearance each side" value={formatMm(design.clearance)} loading={loading} />
-              <Row label="Price per package" value={formatMoney(design.unitCost)} loading={loading} />
-            </dl>
-            {design.existing && design.existing.basis === 'external' ? (
-              <div className="space-y-2 rounded-xl border border-line p-3">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-secondary">Outer volume</p>
-                <CompareBar label="Existing outer" value={formatLitres(design.existing.volume)} width={100} />
-                <CompareBar
-                  label="Proposed outer"
-                  value={formatLitres(design.externalVolume)}
-                  width={Math.max(6, (design.externalVolume / design.existing.volume) * 100)}
-                  accent
-                />
-              </div>
-            ) : design.existing ? (
-              <p className="text-xs leading-5 text-secondary">
-                The stated size is not confirmed as the outer volume, so it is not drawn as a reduction against the proposed carton.
-              </p>
-            ) : (
-              <p className="text-xs leading-5 text-secondary">Create mode has no existing pack, so volume and cost are not compared.</p>
-            )}
-            <details className="rounded-xl border border-line px-3 py-2">
-              <summary className="cursor-pointer text-sm font-semibold text-forest">View Calculation Details</summary>
-              <div className="mt-3 space-y-3 text-xs leading-5 text-secondary">
-                <p>Product volume {formatLitres(design.productVolume)} · {formatCm3(design.productVolume)}. Inner box {formatLitres(design.internalVolume)}. Outer box {formatLitres(design.externalVolume)}.</p>
-                <p>Blank {formatBlank(design.blankLength, design.blankWidth)}. Sheet area {formatArea(design.blankAreaM2)}. Unused space inside the new carton {formatPct(design.emptySpacePct)}. That unused space is not a saving.</p>
-                {design.formulae.map((line) => (
-                  <p key={line.label}>
-                    <span className="font-medium text-forest">{line.label}. </span>
-                    {line.expression}
-                  </p>
-                ))}
-                {design.assumptions.map((item) => (
-                  <p key={item}>{item}</p>
-                ))}
-                {design.notes.map((item) => (
-                  <p key={item}>{item}</p>
-                ))}
-              </div>
-            </details>
-            <div className="space-y-3">
-              <p className="text-xs text-secondary">Generated {time}</p>
-              <ButtonLink to="/optimise" className="w-full">
-                Open Optimisation
-              </ButtonLink>
-            </div>
-          </>
-        ) : (
-          <p className="text-sm leading-6 text-secondary">Generate a design to see internal size, sheet area, and cost.</p>
-        )}
-      </div>
-    </aside>
-  )
-}
-
-function CompareBar({ label, value, width, accent = false }: { label: string; value: string; width: number; accent?: boolean }) {
-  return (
-    <div>
-      <div className="mb-1 flex items-center justify-between text-xs">
-        <span className="text-secondary">{label}</span>
-        <span className="font-medium tabular-nums">{value}</span>
-      </div>
-      <div className="h-1.5 rounded-full bg-cream">
-        <div
-          className={accent ? 'h-full rounded-full bg-emerald motion-safe:transition-[width] motion-safe:duration-700' : 'h-full rounded-full bg-[#C5D0C8]'}
-          style={{ width: `${Math.min(100, width)}%` }}
-        />
-      </div>
+    <div className="min-w-0 py-2">
+      <dt className="text-sm text-secondary">{label}</dt>
+      <dd className="mt-0.5 break-words text-sm font-semibold tabular-nums">{value}</dd>
     </div>
   )
 }

@@ -26,7 +26,7 @@ No database, account, or external AI service is used. Materials and clearances l
 
 ## Tests
 
-`pytest` — **28 passed** (23 November 2026). One Starlette deprecation warning says its TestClient would prefer the `httpx2` package. The suite still runs on `httpx` 0.28.1.
+`pytest` — **112 passed** (8 December 2026, Python 3.14.2), including the regression snapshot that checks `/api/redesign`, `/api/optimise` and the carton geometry are unchanged. One Starlette deprecation warning says its TestClient would prefer the `httpx2` package. The suite still runs on `httpx` 0.28.1.
 
 Covered cases: the laptop example and its 70.74% volume reduction, a changed product length, low and medium clearances, `flat_only` orientation, negative and zero dimensions, unsupported shapes, unknown materials, products that do not fit, external-to-internal conversion, geometry that matches the recommended carton, a missing board rate, a rate change that does not resize the carton, unique feasible recommendations, and identical output for identical inputs.
 
@@ -38,6 +38,10 @@ Covered cases: the laptop example and its 70.74% volume reduction, a changed pro
 | `GET` | `/api/materials` | Boards, cushioning, and configurations |
 | `POST` | `/api/redesign` | Validate, size, cost, and rank |
 | `POST` | `/api/optimise` | Compare FEFCO 0201 candidates with the current pack |
+| `POST` | `/api/optimization/cost` | Lowest-cost suitable material for the generated carton |
+| `POST` | `/api/optimization/material` | Sustainability ranking of suitable materials |
+| `POST` | `/api/optimization/recommendations` | Up to three options: Most Affordable, More Sustainable, Best Balance |
+| `GET` | `/api/optimization/materials?q=` | Search the material dataset |
 
 Dimensions are millimetres. Weight is kilograms. Money is INR, rounded half-up to the paisa on the unit total.
 
@@ -148,7 +152,7 @@ External caliper is not added a second time inside the blank. The blank is sized
 
 - Clearances are prototype planning values dated 2026-11-22. They are not a certified cushion specification, and nothing here claims a drop test has been passed.
 - Prices, grammage, and insert masses are illustrative catalogue assumptions, not supplier quotes. Every priced result is labelled as an illustrative estimate.
-- No CO₂, recyclability, biodegradability, or other environmental score is calculated. Recycled board and paper inserts are not treated as automatically preferable to other materials.
+- `/api/redesign` and `/api/optimise` calculate no environmental score. Recycled board and paper inserts are not treated as automatically preferable to other materials. The separate `/api/optimization/*` endpoints score sustainability only from recorded supplier data (see below).
 - Only one rectangular item and a conceptual FEFCO 0201 carton are supported.
 - The declared orientation is kept. A laptop marked `flat_only` is not turned onto its side.
 - Inserts are assumed to occupy the clearance rather than add another gap, unless that configuration sets `clearance_override_mm`.
@@ -230,3 +234,71 @@ The cookie case returns Keep existing packaging: every priced candidate costs mo
 ### Remaining work
 
 Supplier ECT or BCT, a validated compression model, grammage, a real converting quote, printing, and a documented food-contact specification are still absent. Until those exist, the engine can compare geometry and the loaded demonstration cost, and it cannot call a carton safe, certified, or lower impact.
+
+## Cost and sustainable-material optimisation
+
+`/api/optimization/*` is a separate layer on top of the carton engine. It does not change carton generation, and a failure here returns HTTP 503 for that request only; `/api/redesign` and `/api/optimise` keep working. The data files, sources, units and licences are described in [`data/README.md`](data/README.md).
+
+The server rebuilds the studio carton with `services/blank_geometry.py` (internal = product + 2 × clearance, the simplified blank, outer = internal + 2 × board thickness). Any `reported_result` from the browser is only compared, never trusted. Each candidate keeps the same inside size; only the outside size changes with board thickness.
+
+### Request
+
+```json
+{
+  "product": {
+    "name": "Ceramic mug",
+    "category": "Home & Kitchen",
+    "dimensions_mm": { "length": 120, "width": 90, "height": 100 },
+    "weight_g": 350,
+    "fragility": "high",
+    "clearance_mm": { "length": 15, "width": 15, "height": 15 }
+  },
+  "quantity": 10000,
+  "current_packaging": { "material_name": "Virgin kraft corrugated cardboard", "cost_per_box_inr": 25 },
+  "selected_material": { "name": "Virgin kraft corrugated cardboard", "board_thickness_mm": 6 },
+  "requirements": { "min_ect_value": 6, "ect_unit": "kN/m", "printing_required": false },
+  "candidate_materials": [
+    { "name": "Supplier board", "material_category": "corrugated_board", "thickness_mm": 6, "board_gsm": 1000, "price_per_kg_inr": 40, "conversion_cost_per_box_inr": 8 }
+  ],
+  "preference": "balanced"
+}
+```
+
+Only `product` and `quantity` (1 to 1,000,000) are required. `preference` is `lowest_cost`, `most_sustainable` or `balanced`. A `candidate_materials` entry is the "Other" material: if its name matches a dataset material or alias exactly, the record is used and your values override it; otherwise only what you entered is known, its type defaults to `unknown`, and it is never given cardboard properties.
+
+### Suitability
+
+Each material is **eligible** (every check passes on recorded data), **ineligible** (a check fails, for example a plastic sheet for a folded carton or strength below the requirement) or **unverified** (data is missing). The strength requirement is the one you send, otherwise the recorded strength of your current material, otherwise none (so nothing can be eligible on strength). Only eligible materials are recommended.
+
+### Cost
+
+```text
+material_weight_kg = sheet_area_m2 × board_gsm / 1000
+material_cost      = material_weight_kg × price_per_kg
+wastage_cost       = material_cost × f            (additional_consumption)
+                   = material_cost × f / (1 − f)  (yield_loss)
+unit_cost          = material_cost + wastage_cost + conversion + printing + adhesive + setup / quantity
+```
+
+Missing prices are never zero: the material is listed as needing a price. Adhesive, setup and wastage that were not supplied are listed as not included. Printing is required only when `printing_required` is true. A verified quantity tier with the highest minimum the order meets replaces the price per kg or conversion cost. Savings are shown only against your current price per box (or, if you did not send one, against the dataset estimate for the selected material, labelled as an estimate). If every suitable option costs more, the increase is shown. SecureShip ready-made boxes that fit the inside size are returned as `market_benchmarks` and are never recommendations.
+
+### Sustainability score
+
+Weights live in `data/optimization_policy.json`: carbon 35%, recyclability 25%, recycled content 20%, weight 10%, cost 10%. Carbon per box = material weight × carbon factor, only for factors in kg CO2e/kg that share a lifecycle boundary and scenario. Carbon, weight and cost are min-max normalised (lower is better; identical values all score 100). A material missing any criterion gets no score. US EPA WARM recycling-versus-landfill values are shown as a separate end-of-life note and are not part of the score.
+
+### Recommendations
+
+Most Affordable is the cheapest eligible material, More Sustainable the highest score, and Best Balance the best 50/50 mix of cost score and sustainability score among options that no other eligible material beats on both. One material can carry several labels. Explanations are fixed templates; no AI model is used.
+
+### Production data today
+
+The processed dataset has no verified supplier rows yet. With it, the endpoints return `needs_confirmation` or `needs_price` plus SecureShip benchmarks. Add supplier rows as described in `data/README.md`, or send prices in `candidate_materials`.
+
+### Files
+
+- `services/dataset_service.py`, `services/packaging_adapter.py`, `services/compatibility_service.py`, `services/candidate_service.py`
+- `services/cost_optimizer.py`, `services/material_optimizer.py`, `services/recommendation_service.py`
+- `routes/optimization_routes.py`, `data/optimization_policy.json`, `scripts/prepare_material_dataset.py`
+- `scripts/record_packaging_snapshot.py` and `tests/test_packaging_regression.py` check that existing endpoint and geometry outputs are unchanged.
+
+Render installs `requirements.txt`, which now includes pandas. The processed CSVs are committed, so the API does not run the preparation script at start-up. `requirements-data.txt` (adds `python-calamine` for the WARM workbook) is only needed to rebuild the data.

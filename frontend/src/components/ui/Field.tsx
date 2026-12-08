@@ -2,8 +2,7 @@ import type { ReactNode } from 'react'
 import { cn } from '../../lib/cn.ts'
 import { InfoTip } from './Tooltip.tsx'
 
-const fieldClass =
-  'h-10 w-full rounded-lg border border-line bg-white px-3 text-sm text-forest outline-none transition placeholder:text-muted focus:border-emerald-deep focus:ring-2 focus:ring-emerald/20'
+const fieldClass = 'form-control placeholder:text-muted'
 
 export function Field({
   label,
@@ -15,6 +14,7 @@ export function Field({
   unit,
   inputMode = 'decimal',
   placeholder,
+  required = false,
 }: {
   label: string
   name: string
@@ -25,11 +25,14 @@ export function Field({
   unit?: string
   inputMode?: 'decimal' | 'numeric' | 'text'
   placeholder?: string
+  required?: boolean
 }) {
   const errorId = `${name}-error`
+  const unitId = `${name}-unit`
+  const describedBy = [unit && unitId, error && errorId].filter(Boolean).join(' ')
   return (
     <label className="block min-w-0" htmlFor={name}>
-      <span className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-forest">
+      <span className="mb-1.5 flex items-center gap-1.5 text-sm font-medium text-forest">
         {label}
         {tooltip ? <InfoTip label={tooltip} /> : null}
       </span>
@@ -42,14 +45,14 @@ export function Field({
           inputMode={inputMode}
           autoComplete="off"
           spellCheck={false}
+          required={required}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId : undefined}
+          aria-describedby={describedBy || undefined}
           onChange={(event) => onChange(event.target.value)}
-          onWheel={(event) => event.currentTarget.blur()}
           className={cn(fieldClass, unit && 'pr-12', error && 'border-danger focus:border-danger focus:ring-danger/15')}
         />
         {unit ? (
-          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-secondary">{unit}</span>
+          <span id={unitId} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-secondary">{unit}</span>
         ) : null}
       </span>
       {error ? (
@@ -76,7 +79,7 @@ export function SelectField({
 }) {
   return (
     <label className="block" htmlFor={name}>
-      <span className="mb-1.5 block text-xs font-medium text-forest">{label}</span>
+      <span className="mb-1.5 block text-sm font-medium text-forest">{label}</span>
       <span className="relative block">
         <select
           id={name}

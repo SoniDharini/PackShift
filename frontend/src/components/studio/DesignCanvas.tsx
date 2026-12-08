@@ -41,11 +41,9 @@ function VectorStage({ drawing, zoom }: { drawing: VectorDrawing; zoom: number }
   )
 }
 
-export function DesignCanvas() {
-  const { liveDesign, committedDesign, mode, status, isDirty } = useDesign()
-  const lastLive = useRef<PackagingDesign | null>(liveDesign)
-  if (liveDesign) lastLive.current = liveDesign
-  const shown = liveDesign ?? lastLive.current ?? committedDesign
+export function DesignCanvas({ committed = false }: { committed?: boolean }) {
+  const { liveDesign, committedDesign, status, isDirty } = useDesign()
+  const shown: PackagingDesign | null = committed ? committedDesign : liveDesign
   const [sheet, setSheet] = useState<Sheet>('3d')
   const [cameraView, setCameraView] = useState<CameraView>('iso')
   const [viewSignal, setViewSignal] = useState(0)
@@ -99,13 +97,13 @@ export function DesignCanvas() {
   }
 
   return (
-    <div ref={frameRef} className="flex h-full min-h-0 flex-col bg-[#F3F5F0]">
+    <div ref={frameRef} className="flex min-h-[26rem] flex-col bg-[#F3F5F0] fullscreen:h-full">
       <div className="flex flex-wrap items-center gap-2 border-b border-line bg-white/95 px-3 py-2">
         <div className="flex rounded-lg bg-cream p-1" role="tablist" aria-label="Drawing views">
           {(
             [
-              ['3d', '3D Preview', Move3d],
-              ['dieline', '2D Dieline', PenLine],
+              ['3d', '3D', Move3d],
+              ['dieline', '2D layout', PenLine],
               ['dimensions', 'Dimensions', Grid3x3],
             ] as const
           ).map(([id, label, Icon]) => (
@@ -116,7 +114,7 @@ export function DesignCanvas() {
               aria-selected={sheet === id}
               onClick={() => setSheet(id)}
               className={cn(
-                'inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-semibold',
+                'inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-xs font-semibold sm:px-2.5',
                 sheet === id ? 'bg-white text-forest shadow-sm' : 'text-secondary hover:text-forest',
               )}
             >
@@ -125,8 +123,19 @@ export function DesignCanvas() {
             </button>
           ))}
         </div>
-        {sheet === '3d' ? (
-          <div className="flex rounded-lg bg-cream p-1" role="group" aria-label="Camera">
+        <div className="flex flex-wrap items-center gap-1 sm:ml-auto">
+          <IconButton label="Zoom out" onClick={() => zoom('out')}><ZoomOut className="h-4 w-4" /></IconButton>
+          <IconButton label="Zoom in" onClick={() => zoom('in')}><ZoomIn className="h-4 w-4" /></IconButton>
+          <IconButton label="Reset view" onClick={reset}><RotateCcw className="h-4 w-4" /></IconButton>
+          <button type="button" onClick={download} disabled={!shown} className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-line px-2.5 text-xs font-semibold disabled:opacity-40">
+            <Download className="size-4" aria-hidden="true" /> Download SVG
+          </button>
+        </div>
+        <details className="w-full border-t border-line text-sm">
+          <summary className="cursor-pointer py-2 font-medium">More view options</summary>
+          <div className="flex flex-wrap items-center gap-1 pb-1">
+          {sheet === '3d' ? <>
+          <div className="flex flex-wrap rounded-lg bg-cream p-1" role="group" aria-label="Camera">
             {(
               [
                 ['iso', 'Isometric'],
@@ -149,10 +158,6 @@ export function DesignCanvas() {
               </button>
             ))}
           </div>
-        ) : null}
-        <div className="ml-auto flex flex-wrap items-center gap-1">
-          {sheet === '3d' ? (
-            <>
               {(
                 [
                   ['solid', 'Solid'],
@@ -173,7 +178,7 @@ export function DesignCanvas() {
                   {label}
                 </button>
               ))}
-              {mode === 'redesign' ? (
+              {shown?.mode === 'redesign' ? (
                 <button
                   type="button"
                   aria-pressed={showOutline}
@@ -190,37 +195,19 @@ export function DesignCanvas() {
                   Existing
                 </button>
               ) : null}
-            </>
-          ) : null}
-          <IconButton label="Zoom out" onClick={() => zoom('out')}>
-            <ZoomOut className="h-4 w-4" />
-          </IconButton>
-          <IconButton label="Zoom in" onClick={() => zoom('in')}>
-            <ZoomIn className="h-4 w-4" />
-          </IconButton>
-          <IconButton label="Reset view" onClick={reset}>
-            <RotateCcw className="h-4 w-4" />
-          </IconButton>
+          </> : null}
           <IconButton label={fullscreen ? 'Exit fullscreen' : 'Fullscreen'} onClick={toggleFullscreen}>
             {fullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
           </IconButton>
-          <button
-            type="button"
-            onClick={download}
-            disabled={!shown}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-forest px-2.5 text-xs font-semibold text-white disabled:opacity-40"
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            SVG
-          </button>
-        </div>
+          </div>
+        </details>
       </div>
-      <div className={cn('relative min-h-0 flex-1 overflow-hidden', sheet === '3d' ? 'technical-grid' : 'bg-[#F7F8F4]')}>
+      <div className={cn('relative h-72 min-h-0 flex-1 overflow-hidden sm:h-96', sheet === '3d' ? 'technical-grid' : 'bg-[#F7F8F4]')}>
         <span className="pointer-events-none absolute left-3 top-3 z-10 h-4 w-4 border-l border-t border-forest/25" />
         <span className="pointer-events-none absolute right-3 top-3 z-10 h-4 w-4 border-r border-t border-forest/25" />
         <span className="pointer-events-none absolute bottom-3 left-3 z-10 h-4 w-4 border-b border-l border-forest/25" />
         <span className="pointer-events-none absolute bottom-3 right-3 z-10 h-4 w-4 border-b border-r border-forest/25" />
-        {shown && sheet === '3d' ? (
+        {shown && sheet === '3d' && !committed ? (
           <div className="pointer-events-none absolute left-5 top-5 z-10 hidden max-w-[16rem] sm:block">
             <p className="font-display text-sm font-semibold">{shown.productName}</p>
             <p className="text-xs text-secondary">Product {formatDims(shown.product)}</p>
@@ -232,8 +219,7 @@ export function DesignCanvas() {
             {shown.existing && statedPackTooSmall(shown.product, shown.existing.size) ? (
               <p className="mt-1 text-xs text-danger">The stated pack is smaller than the product. The product is not scaled down.</p>
             ) : null}
-            {isDirty && liveDesign ? <p className="mt-1 text-xs text-secondary">Uncommitted preview</p> : null}
-            {!liveDesign ? <p className="mt-1 text-xs text-danger">Preview paused until the measurements are valid.</p> : null}
+            {isDirty ? <p className="mt-1 text-xs text-secondary">Draft preview</p> : null}
           </div>
         ) : null}
         {sheet === '3d' && shown ? (
@@ -255,7 +241,7 @@ export function DesignCanvas() {
                 cameraView={cameraView}
                 viewSignal={viewSignal}
                 showDimensions
-                showOutline={showOutline && mode === 'redesign'}
+                showOutline={showOutline && shown.mode === 'redesign'}
               />
             </Suspense>
           </div>
@@ -285,7 +271,7 @@ function IconButton({ label, onClick, children }: { label: string; onClick: () =
       aria-label={label}
       title={label}
       onClick={onClick}
-      className="grid h-8 w-8 place-items-center rounded-lg text-forest hover:bg-white"
+      className="grid h-10 w-10 place-items-center rounded-lg text-forest hover:bg-cream"
     >
       {children}
     </button>
