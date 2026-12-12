@@ -70,12 +70,14 @@ export function SelectField({
   value,
   onChange,
   options,
+  optionLabel,
 }: {
   label: string
   name: string
   value: string
   onChange: (value: string) => void
   options: readonly string[]
+  optionLabel?: (option: string) => string
 }) {
   return (
     <label className="block" htmlFor={name}>
@@ -90,7 +92,7 @@ export function SelectField({
         >
           {options.map((option) => (
             <option key={option} value={option}>
-              {option}
+              {optionLabel ? optionLabel(option) : option}
             </option>
           ))}
         </select>

@@ -1,14 +1,19 @@
-import { AlertCircle, ArrowLeft } from 'lucide-react'
+import { AlertCircle, ArrowLeft, MapPin } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { lt } from '../../i18n/index.ts'
+import { materialLabel } from '../../i18n/labels.ts'
 import { evaluatePackaging } from '../../lib/evaluatePackaging.ts'
 import { formatArea, formatBlank, formatDims, formatLitres, formatMoney, formatNumber, formatPct, formatSaving } from '../../lib/format.ts'
 import type { AutoResult } from '../../services/optimizationService.ts'
 import { useDesign } from '../../state/DesignContext.tsx'
 import { BeforeAfter } from '../compare/BeforeAfter.tsx'
 import { WhyDesign } from '../compare/WhyDesign.tsx'
+import { Localized } from '../Localized.tsx'
 import { Button, ButtonLink } from '../ui/Button.tsx'
 import { DesignCanvas } from './DesignCanvas.tsx'
 
 export function SpecPanel({ onEdit, recommendation = null }: { onEdit: () => void; recommendation?: AutoResult | null }) {
+  const { t } = useTranslation()
   const { committedDesign: design, comparisons } = useDesign()
   if (!design) return null
   const advice = evaluatePackaging(design, comparisons)
@@ -25,95 +30,101 @@ export function SpecPanel({ onEdit, recommendation = null }: { onEdit: () => voi
   const recommendedMaterial = keep
     ? (existing.materialLabel || recommendation?.recommended_material?.material_name)
     : (recommendation?.recommended_material?.material_name ?? design.material.name)
+  const shownMaterial = materialLabel(recommendedMaterial ?? design.material.name, t)
   const unitChange = keep ? 0 : advice.cost.perUnitDifference
   const details = [
-    ['Inside size', formatDims(design.internal)],
-    ['Outside size', formatDims(design.external)],
-    ['Box style', design.structure],
-    ['Cardboard thickness', `${formatNumber(design.thickness)} mm`],
-    ['Flat layout', formatBlank(design.blankLength, design.blankWidth)],
-    ['Cardboard per box', formatArea(design.blankAreaM2)],
-    ['Inside volume', formatLitres(design.internalVolume)],
-    ['Outside volume', formatLitres(design.externalVolume)],
-    ['Unused space inside', formatPct(design.emptySpacePct)],
-    ['Product placement', 'Centered, in the orientation entered'],
+    [t('packaging:result.insideSize'), formatDims(design.internal)],
+    [t('packaging:result.outsideSize'), formatDims(design.external)],
+    [t('packaging:result.boxStyle'), lt(design.structure)],
+    [t('packaging:result.thickness'), `${formatNumber(design.thickness)} mm`],
+    [t('packaging:result.flat'), formatBlank(design.blankLength, design.blankWidth)],
+    [t('packaging:result.perBox'), formatArea(design.blankAreaM2)],
+    [t('packaging:result.insideVolume'), formatLitres(design.internalVolume)],
+    [t('packaging:result.outsideVolume'), formatLitres(design.externalVolume)],
+    [t('packaging:result.unused'), formatPct(design.emptySpacePct)],
+    [t('packaging:result.placement'), t('packaging:result.placementValue')],
   ]
+  const saving = (key: 'per_box_inr' | 'total_inr', value: AutoResult['savings']) => lt(formatSaving(value, key))
 
   return (
     <div className="space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-3xl">
           <p className="text-sm font-medium text-secondary">{design.productName}</p>
-          <h2 className="mt-1 font-display text-2xl font-semibold sm:text-3xl">Your Packaging Design Is Ready</h2>
+          <h2 className="mt-1 font-display text-2xl font-semibold sm:text-3xl">{t('packaging:result.ready')}</h2>
           <p className="mt-2 text-sm leading-6 text-secondary">
-            {recommendation?.decision === 'research_unavailable' ? recommendation.message : keep ? <><strong className="font-semibold text-forest">Keep your existing packaging.</strong> {recommendation?.message}</> : existing ? <><strong className="font-semibold text-forest">{advice.headline}.</strong> {advice.why}</> : 'This box is sized for your product and the extra space you entered.'}
+            {recommendation?.decision === 'research_unavailable' ? <Localized text={recommendation.message} /> : keep ? <><strong className="font-semibold text-forest">{t('packaging:result.keep')}</strong> <Localized text={recommendation?.message} /></> : existing ? <><strong className="font-semibold text-forest">{lt(advice.headline)}.</strong> <Localized text={advice.why} /></> : t('packaging:result.sized')}
           </p>
         </div>
-        <Button variant="secondary" onClick={onEdit}><ArrowLeft className="size-4" aria-hidden="true" /> Edit Details</Button>
+        <Button variant="secondary" onClick={onEdit}><ArrowLeft className="size-4 shrink-0" aria-hidden="true" /> {t('packaging:result.edit')}</Button>
       </header>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <section className="work-panel lg:col-start-2 lg:row-start-1">
-          <h3 className="text-sm font-medium text-secondary">Recommended packaging size</h3>
+          <h3 className="text-sm font-medium text-secondary">{t('packaging:result.recommendedSize')}</h3>
           <p className="mt-1 break-words font-display text-2xl font-semibold tabular-nums">{formatDims(recommendedSize)}</p>
-          <p className="mt-1 text-sm text-secondary">Outside size, including the box walls</p>
+          <p className="mt-1 text-sm text-secondary">{t('packaging:result.outsideNote')}</p>
           <dl className="mt-4 divide-y divide-line">
             {[
-              ['Inside space', formatDims(design.internal)],
-              ['Recommended material', recommendedMaterial ?? design.material.name],
-              ['Extra space per side', `${formatNumber(design.clearance)} mm`],
-              ['Estimated cost per box', formatMoney(recommendedUnit)],
-              ['Number of boxes', formatNumber(design.quantity)],
-              ['Estimated total', formatMoney(recommendedOrder)],
+              [t('packaging:result.insideSpace'), formatDims(design.internal)],
+              [t('packaging:result.recommendedMaterial'), shownMaterial],
+              [t('packaging:result.extraSpace'), `${formatNumber(design.clearance)} mm`],
+              [t('packaging:result.unitCost'), formatMoney(recommendedUnit)],
+              [t('packaging:result.quantity'), formatNumber(design.quantity)],
+              [t('packaging:result.total'), formatMoney(recommendedOrder)],
             ].map(([label, value]) => <ResultRow key={label} label={label} value={value} />)}
           </dl>
         </section>
-        <section className="min-w-0 overflow-hidden rounded-xl border border-line lg:col-start-1 lg:row-start-1" aria-label="Packaging preview">
+        <section className="min-w-0 overflow-hidden rounded-xl border border-line lg:col-start-1 lg:row-start-1" aria-label={t('packaging:result.preview')}>
           <DesignCanvas committed />
         </section>
       </div>
       {existing ? (
         <section className="work-panel">
-          <div className="section-intro"><h2>Current box vs. recommendation</h2></div>
+          <div className="section-intro"><h2>{t('packaging:result.compareTitle')}</h2></div>
           <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <ResultRow label={`Current box (${advice.existingOuter ? 'outside' : 'as measured'})`} value={formatDims(advice.existingOuter ?? existing.size)} />
-            <ResultRow label="Recommended (outside)" value={formatDims(recommendedSize)} />
-            <ResultRow label="Outside volume difference" value={keep ? 'No change' : advice.volumeChangePercent === null ? 'Outside size not known' : advice.volumeValue} />
-            <ResultRow label="Estimated cost difference per box" value={unitChange === null ? 'Not available' : unitChange === 0 ? 'No change' : `${formatMoney(Math.abs(unitChange))} ${unitChange < 0 ? 'less' : 'more'}`} />
+            <ResultRow label={t(advice.existingOuter ? 'packaging:result.currentOutside' : 'packaging:result.currentMeasured')} value={formatDims(advice.existingOuter ?? existing.size)} />
+            <ResultRow label={t('packaging:result.recommendedOutside')} value={formatDims(recommendedSize)} />
+            <ResultRow label={t('packaging:result.volumeDifference')} value={keep ? t('packaging:result.noChange') : advice.volumeChangePercent === null ? t('packaging:result.sizeUnknown') : lt(advice.volumeValue)} />
+            <ResultRow label={t('packaging:result.costDifference')} value={unitChange === null ? t('packaging:result.notAvailable') : unitChange === 0 ? t('packaging:result.noChange') : t(unitChange < 0 ? 'packaging:result.costLess' : 'packaging:result.costMore', { amount: formatMoney(Math.abs(unitChange)) })} />
           </dl>
-          <p className="mt-4 text-sm leading-6 text-secondary">{keep ? recommendation?.explanation : advice.recommendation}</p>
+          <p className="mt-4 text-sm leading-6 text-secondary"><Localized text={keep ? recommendation?.explanation : advice.recommendation} /></p>
         </section>
       ) : null}
       {recommendation ? (
         <div className="grid gap-4 lg:grid-cols-2">
           <section className="work-panel">
-            <div className="section-intro"><h2>Cost Optimization</h2><p>{recommendation.message}</p></div>
+            <div className="section-intro"><h2>{t('packaging:result.costTitle')}</h2><p><Localized text={recommendation.message} /></p></div>
             <dl className="grid gap-3 sm:grid-cols-2">
-              <ResultRow label="Current cost per carton" value={recommendation.current_unit_cost_inr == null ? 'Not entered' : formatMoney(recommendation.current_unit_cost_inr)} />
-              <ResultRow label="Recommended cost per carton" value={recommendedUnit == null ? 'Not available' : formatMoney(recommendedUnit)} />
+              <ResultRow label={t('packaging:result.currentCarton')} value={recommendation.current_unit_cost_inr == null ? t('packaging:result.notEntered') : formatMoney(recommendation.current_unit_cost_inr)} />
+              <ResultRow label={t('packaging:result.recommendedCarton')} value={recommendedUnit == null ? t('packaging:result.notAvailable') : formatMoney(recommendedUnit)} />
             </dl>
-            {recommendation.savings ? <p className="mt-3 text-sm font-semibold">{formatSaving(recommendation.savings, 'per_box_inr')} · {formatSaving(recommendation.savings, 'total_inr')} for this order</p> : null}
+            {recommendation.savings ? <p className="mt-3 text-sm font-semibold">{t('packaging:result.forOrder', { perBox: saving('per_box_inr', recommendation.savings), total: saving('total_inr', recommendation.savings) })}</p> : null}
             {recommendation.extra_cost && recommendation.alternative ? (
               <p className="mt-3 text-sm leading-6 text-secondary">
-                {recommendation.alternative.material_name} is a separate planning estimate at {formatMoney(recommendation.alternative.unit_cost_inr ?? 0)} per carton.
-                That is {formatSaving(recommendation.extra_cost, 'per_box_inr')} · {formatSaving(recommendation.extra_cost, 'total_inr')} for this order, so it is not the recommendation.
+                {t('packaging:result.alternative', {
+                  name: materialLabel(recommendation.alternative.material_name, t),
+                  price: formatMoney(recommendation.alternative.unit_cost_inr ?? 0),
+                  perBox: saving('per_box_inr', recommendation.extra_cost),
+                  total: saving('total_inr', recommendation.extra_cost),
+                })}
               </p>
             ) : null}
           </section>
           <section className="work-panel">
-            <div className="section-intro"><h2>Material Recommendation</h2><p>{recommendedMaterial ?? 'No material could be confirmed.'}</p></div>
+            <div className="section-intro"><h2>{t('packaging:result.materialTitle')}</h2><p>{recommendedMaterial ? shownMaterial : t('packaging:result.materialNone')}</p></div>
             <p className="text-sm leading-6 text-secondary">
-              {existing ? `Current material: ${existing.materialLabel}. ` : ''}
-              {recommendation.material_reason ?? recommendation.explanation}
+              {existing ? `${t('packaging:result.materialCurrent', { name: materialLabel(existing.materialLabel, t) })} ` : ''}
+              <Localized text={recommendation.material_reason ?? recommendation.explanation} />
             </p>
           </section>
         </div>
       ) : null}
       <div className={`flex items-start gap-2 rounded-lg border p-3 text-sm leading-6 ${warning || design.fragility === 'high' ? 'border-amber/40 bg-amber/10' : 'border-line bg-white'}`}>
         <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        <p>These are planning estimates, not supplier quotes or manufacturing specifications. {design.fragility === 'high' ? 'Test cushioning and protection before shipping this fragile product.' : 'Shipping protection has not been tested.'}</p>
+        <p>{t('packaging:result.disclaimer')} {t(design.fragility === 'high' ? 'packaging:result.fragileTest' : 'packaging:result.untested')}</p>
       </div>
       <details className="work-panel">
-        <summary className="cursor-pointer font-semibold">View Technical Details</summary>
+        <summary className="cursor-pointer font-semibold">{t('packaging:result.technical')}</summary>
         <div className="mt-4 space-y-5">
           <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {details.map(([label, value]) => <ResultRow key={label} label={label} value={value} />)}
@@ -123,8 +134,9 @@ export function SpecPanel({ onEdit, recommendation = null }: { onEdit: () => voi
         </div>
       </details>
       <div className="flex flex-wrap gap-3">
-        <ButtonLink to="/cost" variant="secondary">Reduce Packaging Cost</ButtonLink>
-        <ButtonLink to="/optimise" variant="secondary">Find Sustainable Material</ButtonLink>
+        <ButtonLink to="/vendors" state={{ material: recommendedMaterial ?? design.material.name }}><MapPin className="size-4 shrink-0" aria-hidden="true" />{t('actions.findVendors')}</ButtonLink>
+        <ButtonLink to="/cost" variant="secondary">{t('packaging:result.reduceCost')}</ButtonLink>
+        <ButtonLink to="/optimise" variant="secondary">{t('packaging:result.findMaterial')}</ButtonLink>
       </div>
     </div>
   )

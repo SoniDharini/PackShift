@@ -1,0 +1,95 @@
+{
+  "title": "Find Nearby Vendors",
+  "intro": "Find packaging manufacturers near you for the packaging PackShift recommended.",
+  "needDesign": "Create or redesign a box first. The vendor search uses that packaging requirement, so you do not have to type it again.",
+  "summary": {
+    "title": "Packaging requirement",
+    "product": "Product",
+    "material": "Recommended material",
+    "size": "Packaging dimensions",
+    "sizeValue": "Inside {{inside}} · Outside {{outside}}",
+    "quantity": "Required quantity",
+    "boxes": "{{count}} boxes"
+  },
+  "location": {
+    "title": "Your location",
+    "label": "Enter your city, area or PIN code",
+    "placeholder": "e.g., Ahmedabad or 380015",
+    "useCurrent": "Use My Current Location",
+    "locating": "Finding your location…",
+    "usingCurrent": "Using your current location.",
+    "here": "your current location",
+    "typeInstead": "Type a location instead",
+    "radius": "Search area",
+    "radiusOption": "Within {{km}} km",
+    "privacy": "Your location is used only for this search and is not saved."
+  },
+  "geo": {
+    "denied": "Location permission was not given. Please type your city, area or PIN code.",
+    "failed": "Your location could not be found. Please type your city, area or PIN code.",
+    "unsupported": "This browser cannot share your location. Please type your city, area or PIN code."
+  },
+  "find": "Find Vendors",
+  "finding": "Searching for vendors…",
+  "status": {
+    "not_configured": "Vendor search is not set up on the server yet.",
+    "request_denied": "Vendor search could not be used. The Google API key, billing or API access needs to be checked.",
+    "rate_limited": "Too many vendor searches right now. Please wait a minute and try again.",
+    "timeout": "The vendor search took too long. Please try again.",
+    "unavailable": "The vendor search is not available right now. Please try again later.",
+    "location_not_found": "We could not find that place. Check the city, area or PIN code.",
+    "location_ambiguous": "More than one place matches. Choose the right one.",
+    "no_results": "No relevant packaging vendors were found within {{km}} km of {{place}}.",
+    "invalid": "Please check the location and try again.",
+    "network": "We couldn’t reach the vendor search. Check your connection and try again."
+  },
+  "widen": "Search within {{km}} km",
+  "matchesTitle": "Which place did you mean?",
+  "fallback": {
+    "action": "Search on Google Maps",
+    "note": "This opens a Google Maps search in a new tab. It is an outside search, not a PackShift vendor recommendation."
+  },
+  "results": {
+    "title": "Vendors near {{place}}",
+    "searched": "Searched for “{{query}}”. Showing places within {{km}} km in a straight line, nearest first. These are results from this search, not every manufacturer in the area.",
+    "attribution": "Vendor listings from"
+  },
+  "card": {
+    "potential": "Potential vendor",
+    "potentialNote": "Found on Google Maps. PackShift has not checked whether it can make this packaging. Confirm before ordering.",
+    "requirement": "Searched for: {{material}}",
+    "distance": "About {{km}} km away in a straight line, not by road",
+    "open": "Open for business",
+    "closedTemporarily": "Temporarily closed",
+    "statusUnknown": "Business status not listed",
+    "rating": "Google rating {{rating}} from {{count}} reviews",
+    "showContact": "Show Contact Details",
+    "loadingContact": "Getting contact details…",
+    "noContact": "No phone number or website is listed for this business.",
+    "contactFailed": "Contact details could not be loaded. Please try again.",
+    "call": "Call Vendor",
+    "website": "Visit Website",
+    "directions": "Get Directions",
+    "quote": "Request Quotation"
+  },
+  "quotation": {
+    "title": "Quotation request for {{vendor}}",
+    "note": "Copy this message and send it to the vendor yourself. PackShift does not send anything for you.",
+    "copy": "Copy Quotation",
+    "copied": "Copied",
+    "copyFailed": "Could not copy. Select the text and copy it yourself.",
+    "whatsapp": "Share on WhatsApp",
+    "whatsappNote": "WhatsApp opens so you can choose who to send it to. The vendor’s number may not be on WhatsApp.",
+    "email": "Share by Email",
+    "subject": "Quotation request for packaging boxes",
+    "close": "Close",
+    "packaging": "boxes (regular slotted carton, FEFCO 0201)",
+    "greeting": "Hello, I require {{quantity}} {{packaging}} for packing {{product}}.",
+    "material": "Material: {{material}}.",
+    "inside": "Required internal dimensions: {{size}}.",
+    "outside": "Approximate external dimensions: {{size}}.",
+    "protectionMedium": "The product needs extra protection in transit.",
+    "protectionHigh": "The product is fragile and needs protective packaging.",
+    "ask": "Please confirm manufacturing availability, material specifications, price per box, minimum order quantity, delivery time and delivery charges."
+  }
+}

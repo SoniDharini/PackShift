@@ -38,6 +38,16 @@ services:
         value: low
       - key: GROQ_RESEARCH_DEADLINE_SECONDS
         value: "25"
+      - key: GOOGLE_PLACES_API_KEY
+        sync: false
+      - key: GOOGLE_PLACES_ENABLED
+        value: "true"
+      - key: GOOGLE_PLACES_TIMEOUT_SECONDS
+        value: "10"
+      - key: GOOGLE_PLACES_MAX_RESULTS
+        value: "5"
+      - key: VENDOR_DEFAULT_SEARCH_RADIUS_KM
+        value: "25"
 
   - type: web
     name: packshift-web

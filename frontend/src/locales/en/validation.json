@@ -1,0 +1,10 @@
+{
+  "cost": {
+    "price": "Enter a cost above ₹0 and up to ₹100,000, or leave it empty.",
+    "quantity": "Enter a whole number from 1 to 100,000."
+  },
+  "vendors": {
+    "location": "Enter a city, area or PIN code, or use your current location.",
+    "locationLong": "Keep the location under 120 characters."
+  }
+}

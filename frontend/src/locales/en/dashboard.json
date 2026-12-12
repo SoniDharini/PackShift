@@ -1,0 +1,17 @@
+{
+  "welcome": "Welcome to PackShift",
+  "tagline": "Create smarter packaging, reduce costs and minimize waste.",
+  "quick": "Quick actions",
+  "create": { "title": "Create New Packaging", "description": "Find the right packaging size for your product." },
+  "redesign": { "title": "Redesign Existing Packaging", "description": "Improve your existing packaging and reduce unnecessary waste." },
+  "vendors": { "title": "Find Nearby Vendors", "description": "Find packaging manufacturers near you for the box you designed.", "action": "Find Vendors" },
+  "recent": "Recent designs",
+  "recentNote": "Last design in this session. Designs are not saved after a refresh.",
+  "columns": { "product": "Product name", "type": "Packaging type", "size": "Outside size", "status": "Status", "updated": "Last updated", "design": "Design" },
+  "type": { "create": "New box", "redesign": "Redesign" },
+  "estimate": "Estimate",
+  "view": "View",
+  "viewDesign": "View Design",
+  "outside": "{{size}} outside",
+  "empty": "No packaging designs yet. Create your first packaging design to get started."
+}

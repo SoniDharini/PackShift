@@ -1,5 +1,6 @@
 import { Check } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { formatArea, formatDims, formatMoney, formatMm } from '../../lib/format.ts'
 import { cn } from '../../lib/cn.ts'
 import { useDesign } from '../../state/DesignContext.tsx'
@@ -68,18 +69,19 @@ function NumberAssumption({
 }
 
 export function MaterialBoard({ designs }: { designs: PackagingDesign[] }) {
+  const { t } = useTranslation()
   const { selectedMaterialId, selectMaterial, updateMaterial, resetMaterials } = useDesign()
   return (
     <section>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-display text-xl font-semibold">Material configurations</h2>
+          <h2 className="font-display text-xl font-semibold">{t('optimization:board.title')}</h2>
           <p className="mt-1 max-w-2xl text-sm leading-6 text-secondary">
-            Sheet area stays with the internal panels. Thickness changes the outer box. Prices are assumptions, not quotes.
+            {t('optimization:board.intro')}
           </p>
         </div>
         <button type="button" onClick={resetMaterials} className="text-sm font-semibold text-emerald-deep">
-          Reset material assumptions
+          {t('optimization:board.reset')}
         </button>
       </div>
       <div className="mt-4 grid gap-4 xl:grid-cols-3">
@@ -96,25 +98,25 @@ export function MaterialBoard({ designs }: { designs: PackagingDesign[] }) {
               style={{ animationDelay: `${index * 50}ms` }}
             >
               <div className="h-16 rounded-xl border border-line" style={{ backgroundImage: textures[material.texture] }} />
-              <h3 className="mt-4 font-display text-lg font-semibold">{material.name}</h3>
-              <p className="mt-1 text-sm leading-6 text-secondary">{material.description}</p>
+              <h3 className="mt-4 font-display text-lg font-semibold">{t(`optimization:board.items.${material.id}.name`, material.name)}</h3>
+              <p className="mt-1 text-sm leading-6 text-secondary">{t(`optimization:board.items.${material.id}.description`, material.description)}</p>
               <dl className="mt-4 space-y-2 text-sm">
                 <div className="flex justify-between gap-3">
-                  <dt className="text-secondary">Sheet</dt>
+                  <dt className="text-secondary">{t('optimization:board.sheet')}</dt>
                   <dd className="font-medium tabular-nums">{formatArea(design.blankAreaM2)}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <dt className="text-secondary">Outer</dt>
+                  <dt className="text-secondary">{t('optimization:board.outer')}</dt>
                   <dd className="text-right font-medium tabular-nums">{formatDims(design.external)}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
-                  <dt className="text-secondary">Cushioning</dt>
-                  <dd className="text-right font-medium">{material.insertName ?? `${formatMm(design.clearance)} air gap`}</dd>
+                  <dt className="text-secondary">{t('optimization:board.cushioning')}</dt>
+                  <dd className="text-right font-medium">{material.insertName ? t(`optimization:board.items.${material.id}.insertName`, material.insertName) : t('optimization:board.airGap', { size: formatMm(design.clearance) })}</dd>
                 </div>
               </dl>
               <div className="mt-4 grid grid-cols-2 gap-2">
                 <NumberAssumption
-                  label="Board price"
+                  label={t('optimization:board.boardPrice')}
                   suffix="₹ / m²"
                   min={0}
                   max={10000}
@@ -122,15 +124,15 @@ export function MaterialBoard({ designs }: { designs: PackagingDesign[] }) {
                   onChange={(value) => updateMaterial(material.id, { pricePerM2: value })}
                 />
                 <NumberAssumption
-                  label="Conversion"
-                  suffix="₹ / unit"
+                  label={t('optimization:board.conversion')}
+                  suffix={t('optimization:board.perUnit')}
                   min={0}
                   max={10000}
                   value={material.conversion}
                   onChange={(value) => updateMaterial(material.id, { conversion: value })}
                 />
                 <NumberAssumption
-                  label="Thickness"
+                  label={t('optimization:board.thickness')}
                   suffix="mm"
                   min={1}
                   max={15}
@@ -139,20 +141,20 @@ export function MaterialBoard({ designs }: { designs: PackagingDesign[] }) {
                 />
                 {material.insertName ? (
                   <NumberAssumption
-                    label="Insert"
-                    suffix="₹ / unit"
+                    label={t('optimization:board.insert')}
+                    suffix={t('optimization:board.perUnit')}
                     min={0}
                     max={10000}
                     value={material.insertCost}
                     onChange={(value) => updateMaterial(material.id, { insertCost: value })}
                   />
                 ) : (
-                  <div className="rounded-lg border border-dashed border-line px-2 py-2 text-xs leading-5 text-secondary">No insert in this configuration.</div>
+                  <div className="rounded-lg border border-dashed border-line px-2 py-2 text-xs leading-5 text-secondary">{t('optimization:board.noInsert')}</div>
                 )}
               </div>
               <p className="mt-4 font-display text-2xl font-semibold tabular-nums">{formatMoney(design.unitCost)}</p>
-              <p className="text-xs text-secondary">Estimated cost per unit, rounded to the paisa.</p>
-              <p className="mt-3 text-sm leading-6 text-secondary">{material.compatibility}</p>
+              <p className="text-xs text-secondary">{t('optimization:board.unitNote')}</p>
+              <p className="mt-3 text-sm leading-6 text-secondary">{t(`optimization:board.items.${material.id}.compatibility`, material.compatibility)}</p>
               <Button
                 className="mt-4"
                 fullWidth
@@ -161,7 +163,7 @@ export function MaterialBoard({ designs }: { designs: PackagingDesign[] }) {
                 onClick={() => selectMaterial(material.id as MaterialId)}
               >
                 {selected ? <Check className="h-4 w-4" aria-hidden="true" /> : null}
-                {selected ? 'Selected' : 'Select configuration'}
+                {t(selected ? 'optimization:board.selected' : 'optimization:board.select')}
               </Button>
             </article>
           )

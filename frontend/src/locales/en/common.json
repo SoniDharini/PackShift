@@ -1,0 +1,55 @@
+{
+  "skip": "Skip to content",
+  "untranslated": "original information in English",
+  "language": { "label": "Language" },
+  "nav": {
+    "workspace": "Workspace",
+    "overview": "Overview",
+    "create": "Create Packaging",
+    "redesign": "Redesign Packaging",
+    "cost": "Cost Optimization",
+    "material": "Material Optimization",
+    "vendors": "Find Nearby Vendors",
+    "home": "PackShift overview",
+    "expand": "Expand sidebar",
+    "collapse": "Collapse sidebar",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "shell": { "estimateNote": "A planning estimate, not a manufacturing specification." },
+  "title": {
+    "overview": "Overview — PackShift",
+    "create": "Create Packaging — PackShift",
+    "redesign": "Redesign Packaging — PackShift",
+    "cost": "Reduce Packaging Cost — PackShift",
+    "material": "Find Sustainable Material — PackShift",
+    "vendors": "Find Nearby Vendors — PackShift"
+  },
+  "actions": {
+    "createPackaging": "Create Packaging",
+    "redesignPackaging": "Redesign Packaging",
+    "findVendors": "Find Nearby Vendors",
+    "tryAgain": "Try Again",
+    "viewDetails": "View Details"
+  },
+  "startFirst": "Start with a packaging design",
+  "detailsKept": "Your details are still here.",
+  "materials": {
+    "standard": "Corrugated cardboard",
+    "recycled": "Recycled cardboard",
+    "insert": "Cardboard with protective insert",
+    "choose": "Choose a material",
+    "other": "Other — Enter Your Material",
+    "customLabel": "Enter Your Material",
+    "customPlaceholder": "e.g., PET Plastic, Bagasse, Bamboo Fibre"
+  },
+  "categories": {
+    "Drinkware": "Drinkware",
+    "Electronics": "Electronics",
+    "Cosmetics": "Cosmetics",
+    "Food": "Food",
+    "Apparel": "Apparel",
+    "General": "General"
+  },
+  "words": { "less": "less", "more": "more", "same": "Same", "none": "None", "yes": "Yes", "no": "No" }
+}

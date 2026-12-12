@@ -13,6 +13,7 @@ from routes.materials import router as materials_router
 from routes.optimise import router as optimise_router
 from routes.optimization_routes import router as optimization_router
 from routes.redesign import router as redesign_router
+from routes.vendor_routes import router as vendor_router
 from services.validation_service import PackagingValidationError
 
 app = FastAPI(
@@ -38,6 +39,7 @@ app.include_router(materials_router)
 app.include_router(redesign_router)
 app.include_router(optimise_router)
 app.include_router(optimization_router)
+app.include_router(vendor_router)
 
 
 @app.get("/health")
