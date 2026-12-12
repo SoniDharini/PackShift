@@ -4,17 +4,17 @@ export default {
   theme: {
     extend: {
       colors: {
-        forest: '#142923',
+        forest: '#172B24',
         emerald: {
-          DEFAULT: '#229C78',
-          deep: '#146E54',
+          DEFAULT: '#10B981',
+          deep: '#166534',
         },
-        cream: '#F7F8F4',
-        amber: '#E9B969',
-        muted: '#76857D',
-        secondary: '#4A5C54',
-        line: '#E4E9E3',
-        danger: '#8E2F2F',
+        cream: '#F8FAF9',
+        amber: '#D97706',
+        muted: '#64748B',
+        secondary: '#64748B',
+        line: '#E2E8F0',
+        danger: '#DC2626',
       },
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],

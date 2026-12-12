@@ -12,8 +12,8 @@ function styles(variant: Variant, size: Size, fullWidth?: boolean) {
     size === 'md' && 'h-11 px-4 text-sm',
     size === 'lg' && 'h-12 px-5 text-base',
     fullWidth && 'w-full',
-    variant === 'primary' && 'bg-forest text-white hover:bg-[#1C3A32]',
-    variant === 'accent' && 'bg-emerald-deep text-white hover:bg-[#0F5A46]',
+    variant === 'primary' && 'bg-emerald-deep text-white hover:bg-[#14532d]',
+    variant === 'accent' && 'bg-emerald text-white hover:bg-[#059669]',
     variant === 'secondary' && 'border border-line bg-white text-forest hover:border-[#C5D1CA]',
     variant === 'ghost' && 'bg-transparent text-forest hover:bg-white',
   )

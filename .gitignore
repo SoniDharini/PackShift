@@ -11,3 +11,18 @@ desktop.ini
 .env
 .env.*
 !.env.example
+
+# Local environments and build output. Render installs and builds these itself.
+node_modules/
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.test-dist/
+dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+*.log
+
+# Material datasets under backend/data are part of the app and must stay tracked.

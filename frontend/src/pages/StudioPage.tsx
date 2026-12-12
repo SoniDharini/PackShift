@@ -1,62 +1,70 @@
-import { useEffect, useState } from 'react'
-import { WorkspaceHeader } from '../components/layout/WorkspaceHeader.tsx'
+import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { AppShell } from '../components/layout/AppShell.tsx'
 import { DesignCanvas } from '../components/studio/DesignCanvas.tsx'
 import { InputPanel } from '../components/studio/InputPanel.tsx'
 import { SpecPanel } from '../components/studio/SpecPanel.tsx'
-import { cn } from '../lib/cn.ts'
-import { formatDims } from '../lib/format.ts'
+import type { AutoResult } from '../services/optimizationService.ts'
 import { useDesign } from '../state/DesignContext.tsx'
-
-type Tab = 'inputs' | 'canvas' | 'specs'
+import type { Mode } from '../types/packaging.ts'
 
 export function StudioPage() {
-  const [tab, setTab] = useState<Tab>('canvas')
-  const { liveDesign, committedDesign } = useDesign()
+  const [params] = useSearchParams()
+  const { mode } = useDesign()
+  const routeMode = params.get('flow')
+  const workflow = routeMode === 'create' || routeMode === 'redesign' ? routeMode : mode
+  return <StudioFlow key={workflow} workflow={workflow} />
+}
+
+function StudioFlow({ workflow }: { workflow: Mode }) {
+  const [params, setParams] = useSearchParams()
+  const [recommendation, setRecommendation] = useState<AutoResult | null>(null)
+  const active = useRef(false)
+  const { setMode, committedDesign, liveDesign } = useDesign()
+  const routeView = params.get('view')
+  const showResult = routeView === 'result' && committedDesign?.mode === workflow
+  const title = workflow === 'create' ? 'Create Packaging' : 'Redesign Packaging'
+
   useEffect(() => {
-    document.title = 'Design Studio — PackShift'
-  }, [])
+    active.current = true
+    setMode(workflow)
+    document.title = `${title} — PackShift`
+    return () => { active.current = false }
+  }, [setMode, title, workflow])
+
+  useEffect(() => {
+    const main = document.getElementById('main')
+    if (main) {
+      main.scrollTop = 0
+      main.focus({ preventScroll: true })
+    }
+  }, [workflow, showResult])
+
+  const edit = () => setParams({ flow: workflow })
 
   return (
-    <div className="relative flex h-dvh min-h-0 flex-col overflow-hidden bg-cream">
-      <WorkspaceHeader />
-      <div className="grid grid-cols-3 border-b border-line bg-white xl:hidden" role="tablist" aria-label="Studio panels">
-        {(
-          [
-            ['inputs', 'Inputs'],
-            ['canvas', 'Canvas'],
-            ['specs', 'Specification'],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={tab === id}
-            onClick={() => setTab(id)}
-            className={cn('h-11 text-sm font-semibold', tab === id ? 'border-b-2 border-emerald text-forest' : 'text-secondary')}
-          >
-            {label}
-          </button>
-        ))}
+    <AppShell title={title}>
+      <div className="work-page">
+        <div hidden={showResult} className={showResult ? undefined : 'space-y-6'}>
+          <InputPanel mode={workflow} onGenerated={(next) => {
+            if (!active.current) return
+            setRecommendation(next)
+            setParams({ flow: workflow, view: 'result' })
+          }} />
+          {liveDesign && !showResult ? <DraftPreview /> : null}
+        </div>
+        {showResult ? <SpecPanel onEdit={edit} recommendation={recommendation} /> : null}
       </div>
-      <div id="main" className="grid min-h-0 flex-1 grid-rows-[minmax(0,1fr)] xl:grid-cols-[30%_minmax(0,1fr)_20%]">
-        <div className={cn('min-h-0 border-line xl:border-r', tab !== 'inputs' && 'hidden xl:block')} role="tabpanel">
-          <InputPanel onGenerated={() => setTab('canvas')} />
-        </div>
-        <div className={cn('min-h-0', tab !== 'canvas' && 'hidden xl:block')} role="tabpanel">
-          <DesignCanvas />
-        </div>
-        <div className={cn('min-h-0 border-line xl:border-l', tab !== 'specs' && 'hidden xl:block')} role="tabpanel">
-          <SpecPanel />
-        </div>
-      </div>
-      <footer className="hidden h-8 shrink-0 items-center justify-between border-t border-line bg-white px-4 text-[11px] text-secondary xl:flex">
-        <span>Millimetres · FEFCO 0201 · Conceptual study</span>
-        <span className="tabular-nums">
-          {liveDesign ? `Preview ${formatDims(liveDesign.external)}` : 'Preview paused'}
-          {committedDesign ? ` · Spec ${formatDims(committedDesign.external)}` : ''}
-        </span>
-      </footer>
-    </div>
+    </AppShell>
+  )
+}
+
+function DraftPreview() {
+  const [open, setOpen] = useState(false)
+  return (
+    <details className="overflow-hidden rounded-xl border border-line bg-white" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary className="min-h-11 cursor-pointer px-4 py-3 text-sm font-medium">Preview draft packaging</summary>
+      {open ? <DesignCanvas /> : null}
+    </details>
   )
 }

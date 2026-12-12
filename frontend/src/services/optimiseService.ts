@@ -160,7 +160,7 @@ export function optimiseRequest(design: PackagingDesign, preference: OptimisePre
 
 /** Empty in local dev, where Vite proxies `/api`. Set to the Render API origin in production. */
 export function apiUrl(path: string): string {
-  const base = import.meta.env.VITE_API_BASE?.replace(/\/$/, '') ?? ''
+  const base = import.meta.env?.VITE_API_BASE?.replace(/\/$/, '') ?? ''
   return `${base}${path}`
 }
 
@@ -172,10 +172,10 @@ export async function fetchOptimisation(design: PackagingDesign, preference: Opt
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   })
-  const payload = (await response.json()) as OptimiseResult & { status?: string; errors?: { message: string }[] }
-  if (!response.ok) {
-    const message = payload.errors?.map((item) => item.message).join(' ') || 'The optimisation service rejected this specification.'
-    throw new Error(message)
+  if (!response.ok) throw new Error('The material comparison is unavailable. Please try again.')
+  const payload = (await response.json()) as OptimiseResult | null
+  if (!payload || !Array.isArray(payload.candidates) || !payload.existing_packaging || !payload.current_generated || !payload.comparison) {
+    throw new Error('The material comparison did not return a complete result. Please try again.')
   }
-  return payload
+  return { ...payload, warnings: payload.warnings ?? [], assumptions: payload.assumptions ?? [] }
 }

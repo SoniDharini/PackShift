@@ -1,10 +1,10 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
 import { calculateDesign } from '../lib/calculations.ts'
 import { EXAMPLE_FORM, EXAMPLE_MODE } from '../lib/example.ts'
 import { cloneMaterials } from '../lib/materials.ts'
+import { EMPTY_FORM } from '../lib/studyInputs.ts'
 import { generatedCartonForm, parseForm, type FieldErrors } from '../lib/validation.ts'
 import { generateDesign } from '../services/designService.ts'
-import { fetchOptimisation, optimiseRequest, type OptimisePreference, type OptimiseResult } from '../services/optimiseService.ts'
 import type { MaterialId, MaterialOption, Mode, PackagingDesign, ProductForm } from '../types/packaging.ts'
 
 type Status = 'ready' | 'loading' | 'error'
@@ -15,6 +15,7 @@ interface DesignContextValue {
   form: ProductForm
   materials: MaterialOption[]
   selectedMaterialId: MaterialId
+  draftMaterialId: MaterialId
   status: Status
   showErrors: boolean
   errors: FieldErrors
@@ -24,20 +25,16 @@ interface DesignContextValue {
   liveDesign: PackagingDesign | null
   committedDesign: PackagingDesign | null
   comparisons: PackagingDesign[]
-  optimisePreference: OptimisePreference
-  optimiseResult: OptimiseResult | null
-  optimiseError: string | null
-  optimiseLoading: boolean
-  setOptimisePreference: (preference: OptimisePreference) => void
   setMode: (mode: Mode) => void
   setField: (key: keyof ProductForm, value: string) => void
   selectMaterial: (id: MaterialId) => void
+  selectDraftMaterial: (id: MaterialId) => void
   updateMaterial: (id: MaterialId, patch: Partial<Pick<MaterialOption, 'thickness' | 'pricePerM2' | 'conversion' | 'insertCost'>>) => void
   updateCommittedFields: (partial: Partial<Pick<ProductForm, SharedKey>>) => void
   resetMaterials: () => void
-  resetExample: () => void
+  resetExample: (mode?: Mode) => void
   applyGeneratedCarton: () => void
-  generate: () => Promise<boolean>
+  generate: (materialId?: MaterialId) => Promise<boolean>
 }
 
 const DesignContext = createContext<DesignContextValue | null>(null)
@@ -53,32 +50,32 @@ function clamp(value: number, min: number, max: number) {
 
 export function DesignProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<Mode>(EXAMPLE_MODE)
-  const [form, setForm] = useState<ProductForm>({ ...EXAMPLE_FORM })
+  const [form, setForm] = useState<ProductForm>({ ...EMPTY_FORM })
   const [materials, setMaterials] = useState<MaterialOption[]>(cloneMaterials)
   const [selectedMaterialId, setSelectedMaterialId] = useState<MaterialId>('standard')
-  const [committedForm, setCommittedForm] = useState<ProductForm>({ ...EXAMPLE_FORM })
+  const [draftMaterialId, selectDraftMaterial] = useState<MaterialId>('standard')
+  const [committedForm, setCommittedForm] = useState<ProductForm>({ ...EMPTY_FORM })
   const [committedMode, setCommittedMode] = useState<Mode>(EXAMPLE_MODE)
   const [status, setStatus] = useState<Status>('ready')
   const [showErrors, setShowErrors] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [generatedAt, setGeneratedAt] = useState(() => new Date().toISOString())
-  const [optimisePreference, setOptimisePreference] = useState<OptimisePreference>('balanced')
-  const [optimiseResult, setOptimiseResult] = useState<OptimiseResult | null>(null)
-  const [optimiseError, setOptimiseError] = useState<string | null>(null)
-  const [optimiseLoading, setOptimiseLoading] = useState(false)
   const requestId = useRef(0)
+  const materialsRef = useRef(materials)
+  materialsRef.current = materials
   const committedRef = useRef(committedForm)
   const committedModeRef = useRef(committedMode)
   committedRef.current = committedForm
   committedModeRef.current = committedMode
 
   const selectedMaterial = materials.find((material) => material.id === selectedMaterialId) ?? materials[0]
+  const draftMaterial = materials.find((material) => material.id === draftMaterialId) ?? materials[0]
 
   const liveDesign = useMemo(() => {
     const parsed = parseForm(form, mode)
     if (!parsed.ok) return null
-    return calculateDesign(parsed.value, selectedMaterial)
-  }, [form, mode, selectedMaterial])
+    return calculateDesign(parsed.value, draftMaterial)
+  }, [form, mode, draftMaterial])
 
   const committedDesign = useMemo(() => {
     const parsed = parseForm(committedForm, committedMode)
@@ -100,30 +97,24 @@ export function DesignProvider({ children }: { children: ReactNode }) {
 
   const setField = useCallback((key: keyof ProductForm, value: string) => {
     setForm((current) => ({ ...current, [key]: value }) as ProductForm)
-    if (key === 'quantity' || key === 'existingUnitCost' || key === 'existingMaterial') {
-      const next = { ...committedRef.current, [key]: value }
-      if (parseForm(next, committedModeRef.current).ok) setCommittedForm(next)
-    }
   }, [])
 
   const updateMaterial = useCallback(
     (id: MaterialId, patch: Partial<Pick<MaterialOption, 'thickness' | 'pricePerM2' | 'conversion' | 'insertCost'>>) => {
-      setMaterials((current) =>
-        current.map((material) => {
-          if (material.id !== id) return material
-          return {
-            ...material,
-            thickness: patch.thickness === undefined ? material.thickness : clamp(patch.thickness, 1, 15),
-            pricePerM2: patch.pricePerM2 === undefined ? material.pricePerM2 : clamp(patch.pricePerM2, 0, 10000),
-            conversion: patch.conversion === undefined ? material.conversion : clamp(patch.conversion, 0, 10000),
-            insertCost: patch.insertCost === undefined ? material.insertCost : clamp(patch.insertCost, 0, 10000),
-          }
-        }),
-      )
+      materialsRef.current = materialsRef.current.map((material) => {
+        if (material.id !== id) return material
+        return {
+          ...material,
+          thickness: patch.thickness === undefined ? material.thickness : clamp(patch.thickness, 1, 15),
+          pricePerM2: patch.pricePerM2 === undefined ? material.pricePerM2 : clamp(patch.pricePerM2, 0, 10000),
+          conversion: patch.conversion === undefined ? material.conversion : clamp(patch.conversion, 0, 10000),
+          insertCost: patch.insertCost === undefined ? material.insertCost : clamp(patch.insertCost, 0, 10000),
+        }
+      })
+      setMaterials(materialsRef.current)
     },
     [],
   )
-
   const updateCommittedFields = useCallback((partial: Partial<Pick<ProductForm, SharedKey>>) => {
     const current = committedRef.current
     const next = { ...current, ...partial }
@@ -158,25 +149,28 @@ export function DesignProvider({ children }: { children: ReactNode }) {
 
   const resetMaterials = useCallback(() => {
     const next = cloneMaterials()
+    materialsRef.current = next
     setMaterials(next)
     setSelectedMaterialId('standard')
+    selectDraftMaterial('standard')
   }, [])
 
-  const resetExample = useCallback(() => {
+  const selectMaterial = useCallback((id: MaterialId) => {
+    setSelectedMaterialId(id)
+    selectDraftMaterial(id)
+  }, [])
+
+  const resetExample = useCallback((exampleMode = EXAMPLE_MODE) => {
     requestId.current += 1
-    setMode(EXAMPLE_MODE)
+    setMode(exampleMode)
     setForm({ ...EXAMPLE_FORM })
-    setMaterials(cloneMaterials())
-    setSelectedMaterialId('standard')
-    setCommittedForm({ ...EXAMPLE_FORM })
-    setCommittedMode(EXAMPLE_MODE)
+    selectDraftMaterial('standard')
     setShowErrors(false)
     setFormError(null)
     setStatus('ready')
-    setGeneratedAt(new Date().toISOString())
   }, [])
 
-  const generate = useCallback(async () => {
+  const generate = useCallback(async (materialId?: MaterialId) => {
     const parsed = parseForm(form, mode)
     setShowErrors(true)
     if (!parsed.ok) {
@@ -189,8 +183,10 @@ export function DesignProvider({ children }: { children: ReactNode }) {
     setStatus('loading')
     setFormError(null)
     try {
-      await generateDesign(parsed.value, selectedMaterial)
+      const board = materialsRef.current.find((item) => item.id === materialId) ?? draftMaterial
+      await generateDesign(parsed.value, board)
       if (id !== requestId.current) return false
+      selectMaterial(board.id)
       setCommittedForm({ ...form })
       setCommittedMode(mode)
       setGeneratedAt(new Date().toISOString())
@@ -202,30 +198,8 @@ export function DesignProvider({ children }: { children: ReactNode }) {
       setFormError('The design could not be calculated. Check the measurements and try again.')
       return false
     }
-  }, [form, mode, selectedMaterial])
+  }, [draftMaterial, form, mode, selectMaterial])
 
-  const optimiseKey = useMemo(() => {
-    if (!committedDesign) return ''
-    const body = optimiseRequest(committedDesign, optimisePreference)
-    return body ? JSON.stringify(body) : ''
-  }, [committedDesign, optimisePreference])
-  const geometryKey = useMemo(() => {
-    if (!optimiseKey) return ''
-    const body = JSON.parse(optimiseKey) as {
-      quantity?: number
-      preference?: string
-      current_packaging?: { cost_per_unit_inr?: number }
-    }
-    const pack = body.current_packaging
-    return JSON.stringify({
-      product: (body as { product?: unknown }).product,
-      current_packaging: pack
-        ? { dimensions_mm: (pack as { dimensions_mm?: unknown }).dimensions_mm, dimension_type: (pack as { dimension_type?: unknown }).dimension_type, board_thickness_mm: (pack as { board_thickness_mm?: unknown }).board_thickness_mm, material_name: (pack as { material_name?: unknown }).material_name }
-        : null,
-    })
-  }, [optimiseKey])
-  const geometryRef = useRef('')
-  const optimiseRequestId = useRef(0)
   const committedDesignRef = useRef(committedDesign)
   committedDesignRef.current = committedDesign
 
@@ -233,41 +207,9 @@ export function DesignProvider({ children }: { children: ReactNode }) {
     const design = committedDesignRef.current
     if (!design) return
     setMode('redesign')
+    selectDraftMaterial(design.material.id)
     setForm((current) => generatedCartonForm(committedRef.current, design, current.existingUnitCost))
   }, [])
-
-  useEffect(() => {
-    const design = committedDesignRef.current
-    if (!optimiseKey || !design) {
-      geometryRef.current = ''
-      setOptimiseResult(null)
-      setOptimiseError(null)
-      setOptimiseLoading(false)
-      return
-    }
-    if (geometryRef.current !== geometryKey) {
-      geometryRef.current = geometryKey
-      setOptimiseResult(null)
-    }
-    const id = optimiseRequestId.current + 1
-    optimiseRequestId.current = id
-    setOptimiseLoading(true)
-    setOptimiseError(null)
-    fetchOptimisation(design, optimisePreference)
-      .then((body) => {
-        if (id !== optimiseRequestId.current) return
-        setOptimiseResult(body)
-        setOptimiseError(null)
-      })
-      .catch((caught: unknown) => {
-        if (id !== optimiseRequestId.current) return
-        setOptimiseResult(null)
-        setOptimiseError(caught instanceof Error ? caught.message : 'The optimisation service is unavailable.')
-      })
-      .finally(() => {
-        if (id === optimiseRequestId.current) setOptimiseLoading(false)
-      })
-  }, [optimiseKey, geometryKey, optimisePreference])
 
   const value = useMemo<DesignContextValue>(
     () => ({
@@ -275,23 +217,20 @@ export function DesignProvider({ children }: { children: ReactNode }) {
       form,
       materials,
       selectedMaterialId,
+      draftMaterialId,
       status,
       showErrors,
       errors,
       formError,
       generatedAt,
-      isDirty: formKey(form, mode) !== formKey(committedForm, committedMode),
+      isDirty: draftMaterialId !== selectedMaterialId || formKey(form, mode) !== formKey(committedForm, committedMode),
       liveDesign,
       committedDesign,
       comparisons,
-      optimisePreference,
-      optimiseResult,
-      optimiseError,
-      optimiseLoading,
-      setOptimisePreference,
       setMode,
       setField,
-      selectMaterial: setSelectedMaterialId,
+      selectMaterial,
+      selectDraftMaterial,
       updateMaterial,
       updateCommittedFields,
       resetMaterials,
@@ -304,6 +243,7 @@ export function DesignProvider({ children }: { children: ReactNode }) {
       form,
       materials,
       selectedMaterialId,
+      draftMaterialId,
       status,
       showErrors,
       errors,
@@ -314,11 +254,8 @@ export function DesignProvider({ children }: { children: ReactNode }) {
       liveDesign,
       committedDesign,
       comparisons,
-      optimisePreference,
-      optimiseResult,
-      optimiseError,
-      optimiseLoading,
       setField,
+      selectMaterial,
       updateMaterial,
       updateCommittedFields,
       resetMaterials,

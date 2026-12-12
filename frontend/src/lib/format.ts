@@ -58,6 +58,17 @@ export function slugify(value: string) {
   return slug || 'packaging'
 }
 
+export function formatSaving(
+  savings: { per_box_inr: number; total_inr: number; percent: number | null; direction: string } | null,
+  key: 'per_box_inr' | 'total_inr',
+) {
+  if (!savings) return 'Needs your current cost'
+  if (savings.direction === 'unchanged') return 'No change'
+  const value = Math.abs(savings[key])
+  const percent = key === 'per_box_inr' && savings.percent !== null ? ` (${formatPct(Math.abs(savings.percent))})` : ''
+  return savings.direction === 'decrease' ? `${formatMoney(value)} saved${percent}` : `${formatMoney(value)} more${percent}`
+}
+
 export function cents(value: number) {
   return Math.round(value * 100) / 100
 }

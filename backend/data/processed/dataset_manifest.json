@@ -1,0 +1,53 @@
+{
+  "generated": "2026-12-08",
+  "script": "scripts/prepare_material_dataset.py",
+  "sources": [
+    {
+      "name": "SecureShip box size dataset",
+      "url": "https://secureship.in/packaging-box-size-dataset/",
+      "file": "raw/secureship_box_sizes.csv",
+      "sha256": "56bb1c4a7c62c410ddf89fd7edcfbc7c215c77be397f37d56751f4c6258feb57",
+      "retrieved": "2026-12-08",
+      "licence": "CC BY 4.0. Credit: Source: SecureShip box size dataset (secureship.in).",
+      "use": "Finished-box market prices in India (INR + GST, delivery included). Not raw material prices."
+    },
+    {
+      "name": "US EPA Waste Reduction Model (WARM) v16",
+      "url": "https://www.epa.gov/waste-reduction-model/versions-waste-reduction-model",
+      "file": "raw/epa_warm_v16.xls",
+      "sha256": "9dc3c0b7a57c0cec7423f28a95bbc148d173d2ad7e3422ed348b8e2a03956dc4",
+      "retrieved": "2026-12-08",
+      "licence": "US federal government work; public domain in the United States.",
+      "use": "US end-of-life and source-reduction factors. Not manufacturing or India-specific footprints."
+    },
+    {
+      "name": "Supplier material specifications",
+      "file": "raw/supplier_materials.csv",
+      "rows_accepted": 0,
+      "use": "Verified supplier GSM, prices, strength and environmental declarations."
+    }
+  ],
+  "reports": {
+    "secureship": {
+      "rows_read": 75,
+      "exact_duplicates_removed": 0,
+      "rows_skipped_invalid": 0,
+      "duplicate_price_points_removed": 0,
+      "board_grades": 4,
+      "price_points": 150
+    },
+    "warm": {
+      "materials": 61,
+      "factors": 218,
+      "unit_check": "All Units in MTCO2E/ton"
+    },
+    "supplier_rejected_rows": [],
+    "tier_rejected_rows": []
+  },
+  "row_counts": {
+    "material_master": 4,
+    "packaging_price_benchmarks": 150,
+    "warm_emission_factors": 218,
+    "supplier_price_tiers": 0
+  }
+}
