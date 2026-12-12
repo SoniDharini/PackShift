@@ -23,7 +23,7 @@ from services.web_scraper import fetch_public_text, is_public_http_url
 
 logger = logging.getLogger(__name__)
 
-RESEARCH_VERSION = "3"
+RESEARCH_VERSION = "4"
 MARKET = "India"
 UNAVAILABLE = "Live material research is currently unavailable. Your packaging design is ready, but a new material and price comparison could not be completed."
 USER_NOTES = {
@@ -60,7 +60,7 @@ _ENV_WORDS = (
     "sustainab", "renewable", "reusable", "lightweight", "lighter", "less material",
 )
 _PAPER = re.compile(r"corrugat|cardboard|paper|kraft|fibre|fiber|pulp|carton|honeycomb")
-_PLASTIC = re.compile(r"plastic|poly|\bpet\b|hdpe|ldpe|pvc|bubble|foam|film|\bpp\b")
+_PLASTIC = re.compile(r"plastic|poly|\bpet\b|hdpe|ldpe|pvc|bubble|foam|film|\bpp\b|thermocol|thermacol|styrofoam|\beps\b|\bepe\b|nylon|vinyl|acrylic")
 _FLIMSY = re.compile(r"\b(?:bag|bags|envelope|pouch|sleeve|sleeves|wrap|film|poly mailer|polymailer)\b")
 
 
@@ -70,6 +70,8 @@ def research_queries(payload: dict[str, Any]) -> list[str]:
     material = payload.get("current_material") or "current packaging"
     quantity = payload.get("quantity") or ""
     text = f"{name} {category}".lower()
+    if _PLASTIC.search(str(material).lower()):
+        material = f"plastic-free or recycled alternative to {material}"
     if any(word in text for word in ("glass", "bottle", "mug", "ceramic")):
         focus = f"protective packaging and inserts for {name}"
     elif any(word in text for word in ("electronic", "circuit", "laptop", "phone")):
@@ -152,7 +154,22 @@ def _candidates_from_reply(text: str) -> list[dict[str, Any]]:
             continue
         rows = payload.get("material_candidates") if isinstance(payload, dict) else None
         return [row for row in rows if isinstance(row, dict)] if isinstance(rows, list) else []
-    return []
+    # A reply cut off mid-list, or written without the wrapper, still holds complete rows.
+    rows = []
+    marker = text.find('"material_name"')
+    while marker != -1 and len(rows) < 3:
+        start = text.rfind("{", 0, marker)
+        end = marker + 1
+        if start != -1:
+            try:
+                row, length = json.JSONDecoder().raw_decode(text[start:])
+            except json.JSONDecodeError:
+                row, length = None, 0
+            if isinstance(row, dict) and row.get("material_name"):
+                rows.append(row)
+                end = start + length
+        marker = text.find('"material_name"', end)
+    return rows
 
 
 def _check_price(row: dict[str, Any], evidence: list[dict[str, Any]], stems: list[str]) -> dict[str, Any]:

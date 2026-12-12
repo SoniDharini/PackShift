@@ -212,6 +212,8 @@ RESEARCH_PROMPT = (
     "Identify a maximum of three meaningful packaging configurations. "
     "Prioritize product compatibility and protection. "
     "Evaluate sustainable material alternatives independently of their prices. "
+    "When current_material is a plastic, include at least one paper-based, plant-based or recycled-content alternative that still protects the product. "
+    "Name the actual material in material_name, for example recycled corrugated board, not only a brand or product code. "
     "For every alternative, provide: the material name and packaging type; why it is appropriate for this product; "
     "the supported environmental advantage; a relevant published price or price range; the pricing unit and pack quantity; "
     "applicable dimensions and order quantity; technical or protection limitations; and relevant source URLs. "

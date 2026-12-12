@@ -301,3 +301,41 @@ def test_custom_size_does_not_require_a_catalogue_row(monkeypatch, tmp_path: Pat
     result = _optimize(monkeypatch, request, _reply(11, 1, "https://example.com/custom", name="Custom carton"), page, tmp_path)
     assert result["recommended_material"]["unit_cost_inr"] == 11
     assert result["recommended_material"]["thickness_mm"] is None
+
+
+def test_plastic_gets_a_plant_based_suggestion(monkeypatch, tmp_path: Path) -> None:
+    request = _request(current_packaging={"material_name": "Plastic", "cost_per_box_inr": 12})
+    page = {"ok": "true", "url": "https://example.com/bagasse", "text": "Sugarcane bagasse mailer tray. Compostable. No price listed.", "error": "", "prices": []}
+    reply = _reply(None, 1, "https://example.com/bagasse", name="Sugarcane bagasse mailer", env="compostable")
+    reply["text"] = reply["text"].replace("corrugated mailer", "moulded tray")
+    result = _optimize(monkeypatch, request, reply, page, tmp_path)
+    assert result["material_optimization"]["recommended_material"] == "Sugarcane bagasse mailer"
+    assert result["material_optimization"]["estimated_cost"] is None
+
+
+def test_foam_is_not_offered_as_an_improvement_on_plastic(monkeypatch, tmp_path: Path) -> None:
+    request = _request(current_packaging={"material_name": "Plastic", "cost_per_box_inr": 12})
+    page = {"ok": "true", "url": "https://example.com/foam", "text": "Thermocol insert Rs 20 each. Reusable.", "error": "", "prices": []}
+    reply = _reply(20, 1, "https://example.com/foam", name="Thermocol insert", env="reusable")
+    reply["text"] = reply["text"].replace("corrugated mailer", "insert with outer carton")
+    result = _optimize(monkeypatch, request, reply, page, tmp_path)
+    material = result["material_optimization"]
+    assert material["recommended_material"] is None
+    assert "Thermocol insert" in material["reason"]
+    assert "No better material could be established" in material["reason"]
+
+
+def test_empty_search_asks_for_a_retry(monkeypatch, tmp_path: Path) -> None:
+    request = _request(current_packaging={"material_name": "Plastic", "cost_per_box_inr": 12})
+    reply = {"ok": True, "text": "I could not find options.", "urls": ["https://example.com/x"], "pages": {}}
+    result = _optimize(monkeypatch, request, reply, {"ok": "false"}, tmp_path)
+    assert result["material_optimization"]["status"] == "no_candidates"
+    assert "run the search again" in result["material_optimization"]["reason"]
+
+
+def test_cut_off_reply_keeps_complete_rows() -> None:
+    from services.web_research_service import _candidates_from_reply
+
+    text = '{"material_candidates":[{"material_name":"Recycled corrugated mailer","source_url":"https://example.com/a"},{"material_name":"Kraft pa'
+    rows = _candidates_from_reply(text)
+    assert [row["material_name"] for row in rows] == ["Recycled corrugated mailer"]

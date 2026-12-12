@@ -93,6 +93,12 @@ def _plastic_name(request: dict[str, Any]) -> bool:
     return re.search(r"\b(plastic|pet|polymer|poly|hdpe|ldpe|pvc)\b", _current_name(request).lower()) is not None
 
 
+_PLANT_BASED = re.compile(
+    r"compost|biodegrad|plant[- ]based|plastic[- ]free|bagasse|bamboo|jute|cotton|cornstarch|corn starch|mushroom|mycelium|"
+    r"sugarcane|palm leaf|areca|wood wool|cellulose|glassine|starch|hemp|coir|recycl|renewable"
+)
+
+
 def _improvement(candidate: dict[str, Any], request: dict[str, Any]) -> int:
     """2 when the source supports an environmental gain over the current pack, 1 when it is plausible
     but not confirmed, 0 when none is shown. Being paper or being cheaper is not a gain by itself."""
@@ -105,10 +111,13 @@ def _improvement(candidate: dict[str, Any], request: dict[str, Any]) -> int:
     if _current_is_paper(request) and not _plastic_name(request):
         gain = lighter or (recycled and "recycl" not in _current_name(request).lower())
         return 2 if gain and supported else 0
+    if candidate["plastic"]:
+        return 2 if recycled and supported else 0
     if candidate["paper_based"]:
         return 2 if supported else 1
-    if candidate["plastic"] and recycled:
-        return 2 if supported else 0
+    # Plant-based and compostable packs are not paper, but they do replace plastic.
+    if _PLANT_BASED.search(f"{candidate.get('material_name') or ''} {candidate.get('packaging_type') or ''} {note}".lower()):
+        return 2 if supported else 1
     return 0
 
 
@@ -231,8 +240,21 @@ def material_decision(request: dict[str, Any], research: dict[str, Any], found: 
         return {**decision, "status": _failure_status(research), "reason": research.get("note") or ""}
     greener = found["greener"]
     if not greener:
-        if found["usable"] and _current_is_paper(request) and not _plastic_name(request):
+        if research.get("status") == "no_candidates":
+            decision.update(status="no_candidates", reason=f"{research.get('note') or ''} No comparison was made. Please run the search again.".strip())
+        elif found["usable"] and _current_is_paper(request) and not _plastic_name(request):
             decision.update(status="already_suitable", reason="Your current packaging material is already a suitable option. No material change is recommended.")
+        elif found["usable"]:
+            names = ", ".join(item["material_name"] for item in found["usable"][:3])
+            decision["reason"] = (
+                f"The search found {names}, but none is shown to be a better material than {current_name or 'your current pack'}. "
+                "No better material could be established from the available information."
+            )
+        elif found["candidates"]:
+            decision["reason"] = (
+                "The options found by the search do not protect this product well enough. "
+                "No better material could be established from the available information."
+            )
         return decision
     name = greener["material_name"]
     strong = found["strength"][greener["candidate_id"]] == 2

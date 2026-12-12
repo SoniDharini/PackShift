@@ -6,7 +6,9 @@ env/
 *.pyc
 *.pyo
 *.pyd
-
+.env
+.env.*
+!.env.example
 # Tooling caches and coverage
 .mypy_cache/
 .ruff_cache/

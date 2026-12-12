@@ -121,6 +121,7 @@ function heading(result: RecommendationResult) {
   if (result.status === 'already_suitable' || result.material_optimization?.status === 'already_suitable') return 'Keep your current material'
   if (result.status === 'barrier_retained') return 'Keep your current packaging'
   if (result.options.length) return 'Recommended materials'
+  if (result.status === 'no_candidates' || result.material_optimization?.status === 'no_candidates') return 'The search found no options this time'
   return 'No better material established'
 }
 
