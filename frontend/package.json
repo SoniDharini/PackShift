@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "tsc -p tsconfig.test.json && node --test .test-dist/tests/"
+    "test": "tsc -p tsconfig.test.json --noEmit && node scripts/run-tests.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
