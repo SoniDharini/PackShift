@@ -16,6 +16,15 @@ python -m venv .venv
 .\.venv\Scripts\python -m uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
+Or use `.\run.ps1`, which skips startup if `/health` already returns `ok`, or explains when port 8000 is taken by another process.
+
+If uvicorn prints **`WinError 10048`** and exits immediately, something else is already listening on port 8000 (often an older `python` you started earlier). Either use that running API (check `GET /health`) or stop that process before starting again:
+
+```powershell
+Get-NetTCPConnection -LocalPort 8000 -State Listen | Select-Object OwningProcess
+Stop-Process -Id <OwningProcess> -Force
+```
+
 - API: `http://127.0.0.1:8000`
 - Interactive docs: `http://127.0.0.1:8000/docs`
 - Health: `GET /health`

@@ -86,6 +86,7 @@ def _settings() -> dict[str, Any]:
         "browser": os.getenv("GROQ_BROWSER_SEARCH_ENABLED", "false").lower() in {"1", "true", "yes"},
         # Whole research budget: the Groq call plus page checks. Never shorter than the Groq timeout plus 3 s.
         "deadline": min(max(_env_number("GROQ_RESEARCH_DEADLINE_SECONDS", 25), timeout + 3), 90),
+        "hourly_limit": int(min(max(_env_number("GROQ_MAX_REQUESTS_PER_HOUR", 60), 1), 200)),
     }
 
 
@@ -138,11 +139,12 @@ def _store(key: str, value: dict[str, Any]) -> None:
 
 
 def _within_limit() -> bool:
-    """Local hourly cap. Groq's own 429 responses still stop further calls."""
+    """Local hourly cap per server instance. Groq 429 responses still stop further calls."""
+    limit = _settings()["hourly_limit"]
     usage = _read_json(USAGE_PATH)
     now = time.time()
     stamps = [stamp for stamp in usage.get("stamps", []) if now - stamp < 3600]
-    if len(stamps) >= 60:
+    if len(stamps) >= limit:
         return False
     stamps.append(now)
     _write_json(USAGE_PATH, {"stamps": stamps})

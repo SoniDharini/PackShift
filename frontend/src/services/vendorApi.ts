@@ -2,72 +2,67 @@ import { apiUrl } from './optimiseService.ts'
 
 export type VendorStatus =
   | 'success'
-  | 'not_configured'
-  | 'request_denied'
-  | 'rate_limited'
-  | 'timeout'
-  | 'unavailable'
-  | 'location_not_found'
-  | 'location_ambiguous'
+  | 'outside_region'
+  | 'location_uncertain'
+  | 'invalid_location'
+  | 'boundary_unavailable'
+  | 'directory_unavailable'
   | 'no_results'
+  | 'missing_directory'
+  | 'invalid_directory'
 
-/** Failures that happen before the server answers with a status. */
 export type VendorFailure = 'network' | 'invalid' | 'unavailable'
 
-export interface Attribution { provider: string; url: string }
+export type Compatibility = 'confirmed' | 'potential'
 
 export interface Vendor {
-  place_id: string
+  id: string
   name: string
   address: string
-  business_status: string | null
-  maps_url: string | null
+  industrial_area: string | null
+  materials: string[]
+  packaging_types: string[]
+  capabilities: string[]
+  compatibility: Compatibility
+  capability_status: string | null
+  distance_km: number | null
+  distance_type: 'approximate_straight_line' | null
+  coordinate_status: string | null
+  phone: string | null
+  email: string | null
+  website: string | null
   directions_url: string
-  distance_km: number
-  distance_type: 'straight_line'
-  match: 'potential' | 'verified' | 'unsuitable'
-  requirement: string
-  attributions: Attribution[]
+  explanation: string
 }
-
-export interface LocationMatch { label: string; latitude: number; longitude: number }
 
 export interface VendorSearchResult {
   status: VendorStatus
-  search_material: string | null
-  packaging_type: string | null
-  search_query: string
-  radius_km: number
-  resolved_location: { label: string | null; latitude: number; longitude: number; source: string } | null
+  coverage: { region: string; status: string }
+  packaging_requirements: {
+    product_name: string | null
+    material: string | null
+    material_id: string | null
+    packaging_type: string | null
+    quantity: number | null
+  }
   vendors: Vendor[]
-  location_matches: LocationMatch[]
-  attribution: string
-  fallback_url: string
-  larger_radius_km?: number | null
+  result_count: number
+  distance_type: string
+  message_code: string | null
+  fallback_search_url: string | null
+  boundary_attribution: string | null
+  elapsed_ms?: number
 }
 
-export interface VendorDetails {
-  status: VendorStatus
-  place_id: string
-  phone: string | null
-  phone_international: string | null
-  website: string | null
-  rating: number | null
-  rating_count: number | null
-  attribution: string
-  attributions: Attribution[]
-}
-
-/** Only the location, the search area and the material name leave the browser. */
 export interface VendorSearchRequest {
-  location_text?: string
-  latitude?: number
-  longitude?: number
-  location_label?: string
-  radius_km: number
+  latitude: number
+  longitude: number
+  accuracy_m?: number | null
   language: 'en' | 'hi'
   material?: string
   packaging_type?: string
+  quantity?: number
+  product_name?: string
 }
 
 export class VendorRequestError extends Error {
@@ -103,11 +98,7 @@ export async function searchVendors(body: VendorSearchRequest, signal?: AbortSig
   return result
 }
 
-export async function fetchVendorDetails(placeId: string, language: 'en' | 'hi', signal?: AbortSignal) {
-  return send<VendorDetails>(`/api/vendors/details/${encodeURIComponent(placeId)}?language=${language}`, { signal })
-}
-
-/** A plain Google Maps search the user can open. It is an outside search, not a PackShift recommendation. */
-export function mapsSearchUrl(query: string, place?: string | null) {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place ? `${query} near ${place}` : query)}`
+/** External Google Maps search. No API key. Not a PackShift ranking. */
+export function mapsSearchUrl(material: string) {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${material} packaging manufacturers in Ahmedabad, India`)}`
 }

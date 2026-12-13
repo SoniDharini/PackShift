@@ -4,7 +4,6 @@
     "quantity": "Enter a whole number from 1 to 100,000."
   },
   "vendors": {
-    "location": "Enter a city, area or PIN code, or use your current location.",
-    "locationLong": "Keep the location under 120 characters."
+    "location": "Location permission is required to find nearby manufacturers."
   }
 }

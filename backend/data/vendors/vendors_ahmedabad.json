@@ -1,0 +1,1003 @@
+{
+  "version": 1,
+  "region": "Ahmedabad",
+  "updated": "2026-12-13",
+  "coordinate_note": "Coordinates are approximate OpenStreetMap industrial-area / locality points matched to each published address area. They are not surveyed plot corners.",
+  "vendors": [
+    {
+      "id": "amd-cascad-engineers",
+      "name": "Cascad Engineers",
+      "address": "66/16 P, G.I.D.C. Ind. Township, Phase-I, Nr. Shah Textile Mills, Vatva, Ahmedabad 382445",
+      "industrial_area": "Vatva GIDC",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "382445",
+      "latitude": 22.9752916,
+      "longitude": 72.6430213,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard",
+        "kraft_paperboard"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box",
+        "corrugated_sheet",
+        "corrugated_roll"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing",
+        "corrugated_sheet_manufacturing",
+        "corrugated_roll_manufacturing",
+        "paperboard_supply"
+      ],
+      "phone": "079-25830343",
+      "email": "patelkt1234@yahoo.co.in",
+      "website": "http://www.cascadpack.com",
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://www.gujaratdirectory.com/district/ahmedabad/corrugated-boxes.html",
+        "https://directory.aicc.ind.in/cascad-engineers-3/"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "confirmed",
+      "notes": "Published as manufacturer of corrugated boxes, sheets, rolls and paper boards."
+    },
+    {
+      "id": "amd-prerna-packaging",
+      "name": "Prerna Packaging",
+      "address": "Plot No. C 1/1121, Nr. Gayatri Mandir, Phase-4, GIDC Naroda, Ahmedabad 382330",
+      "industrial_area": "Naroda GIDC",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "382330",
+      "latitude": 23.0825911,
+      "longitude": 72.6636302,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard",
+        "paperboard"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box",
+        "duplex_box",
+        "corrugated_sheet",
+        "corrugated_roll",
+        "die_cut_box",
+        "mono_carton"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing",
+        "corrugated_sheet_manufacturing",
+        "corrugated_roll_manufacturing",
+        "duplex_box_manufacturing",
+        "die_cut_box_manufacturing",
+        "mono_carton_manufacturing"
+      ],
+      "phone": "+91 9737092888",
+      "email": "info@prernapackaging.com",
+      "website": "https://prernapackaging.com/",
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://prernapackaging.com/"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "confirmed",
+      "notes": "Official site lists corrugated, duplex, die-cut and mono cartons plus sheets and rolls."
+    },
+    {
+      "id": "amd-shyam-packaging",
+      "name": "Shyam Packaging",
+      "address": "Office No. C-23, Phase-2, Opp. State Bank of India, Modern Bakery Road, Vijay Transport, Naroda G.I.D.C., Ahmedabad 382330",
+      "industrial_area": "Naroda GIDC",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "382330",
+      "latitude": 23.0825911,
+      "longitude": 72.6636302,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box",
+        "corrugated_sheet",
+        "corrugated_roll",
+        "food_packaging_box"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing",
+        "corrugated_sheet_manufacturing",
+        "corrugated_roll_manufacturing"
+      ],
+      "phone": "+91 9913146605",
+      "email": "shyampackaging24@yahoo.in",
+      "website": "https://shyampackaging.in/",
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://shyampackaging.in/"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "confirmed",
+      "notes": "Official site lists corrugated packaging boxes, rolls, sheets and industrial boxes."
+    },
+    {
+      "id": "amd-new-maruti",
+      "name": "New Maruti Packaging Industries",
+      "address": "440/3A GIDC, Odhav, Nr. Devarson Chemicals, Ahmedabad 382415",
+      "industrial_area": "Odhav Industrial Estate",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "382415",
+      "latitude": 23.0185001,
+      "longitude": 72.6577647,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box",
+        "corrugated_sheet",
+        "corrugated_roll"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing",
+        "corrugated_sheet_manufacturing",
+        "corrugated_roll_manufacturing"
+      ],
+      "phone": "079-22893020",
+      "email": null,
+      "website": null,
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://www.gujaratdirectory.com/district/ahmedabad/corrugated-boxes.html"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "confirmed",
+      "notes": "Directory listing: manufacturer of corrugated boxes and rolls."
+    },
+    {
+      "id": "amd-kunal-offset",
+      "name": "Kunal Offset",
+      "address": "C-1/364, GIDC Odhav, Ahmedabad 382415",
+      "industrial_area": "Odhav Industrial Estate",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "382415",
+      "latitude": 23.0185001,
+      "longitude": 72.6577647,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box",
+        "corrugated_sheet",
+        "corrugated_roll",
+        "paper_bag"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing",
+        "corrugated_sheet_manufacturing",
+        "corrugated_roll_manufacturing",
+        "offset_printing"
+      ],
+      "phone": "079-22872834",
+      "email": null,
+      "website": null,
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://www.gujaratdirectory.com/district/ahmedabad/corrugated-boxes.html"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "confirmed",
+      "notes": "Directory listing: corrugated boxes, paper bags and offset printing."
+    },
+    {
+      "id": "amd-nova-pack-care",
+      "name": "Nova Pack Care",
+      "address": "A/1 Paiki Shop-9, Krishna Park, Odhav, Ahmedabad 382415",
+      "industrial_area": "Odhav",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "382415",
+      "latitude": 23.0255796,
+      "longitude": 72.6653505,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard",
+        "kraft_paperboard",
+        "recycled_corrugated_board"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box",
+        "corrugated_sheet",
+        "corrugated_roll",
+        "heavy_duty_box"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing",
+        "corrugated_sheet_manufacturing",
+        "corrugated_roll_manufacturing",
+        "printed_corrugated_box_manufacturing"
+      ],
+      "phone": "08043864842",
+      "email": null,
+      "website": "https://www.novapackcare.in/corrugated-packaging-box.html",
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://www.novapackcare.in/corrugated-packaging-box.html"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "confirmed",
+      "notes": "Site lists 3-ply, 5-ply and 7-ply corrugated boxes; some listings mention recycled liner and kraft grades."
+    },
+    {
+      "id": "amd-avani-packaging",
+      "name": "Avani Packaging Pvt Ltd",
+      "address": "C-1, 351/1, Odhav G.I.D.C., Odhav, Ahmedabad 382120",
+      "industrial_area": "Odhav Industrial Estate",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "382120",
+      "latitude": 23.0185001,
+      "longitude": 72.6577647,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box",
+        "corrugated_sheet",
+        "corrugated_roll",
+        "partition_box"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing",
+        "partition_box_manufacturing"
+      ],
+      "phone": null,
+      "email": null,
+      "website": null,
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://www.justdial.com/jdmart/Ahmedabad/Avani-Packaging-Pvt-Ltd-in-Odhav/079PXX79-XX79-210603175500-Z9G9_BZDET/catalogue"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "potential",
+      "notes": "Public directory listing as partition corrugated box manufacturer; phone not copied from gated directory UI."
+    },
+    {
+      "id": "amd-amit-packaging",
+      "name": "Amit Packaging",
+      "address": "Plot No. 13, GIDC Phase 1, Nr. Prashant Engg. Works, Vatva, Ahmedabad 382445",
+      "industrial_area": "Vatva Phase I",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "382445",
+      "latitude": 22.9565855,
+      "longitude": 72.6409454,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard",
+        "paperboard"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box",
+        "corrugated_sheet",
+        "corrugated_roll",
+        "duplex_box"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing",
+        "corrugated_sheet_manufacturing",
+        "corrugated_roll_manufacturing",
+        "duplex_box_manufacturing"
+      ],
+      "phone": "079-25831204",
+      "email": null,
+      "website": null,
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://www.gujaratdirectory.com/district/ahmedabad/corrugated-boxes.html"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "confirmed",
+      "notes": "Directory listing: corrugated boxes, duplex boxes, rolls."
+    },
+    {
+      "id": "amd-krishna-paper",
+      "name": "Krishna Paper Products",
+      "address": "Plot No. 78/10 & 11, Phase I, GIDC Estate, Opp. Abad Bread, Vatva, Ahmedabad 382445",
+      "industrial_area": "Vatva Phase I",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "382445",
+      "latitude": 22.9565855,
+      "longitude": 72.6409454,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box",
+        "corrugated_sheet",
+        "corrugated_roll"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing",
+        "corrugated_sheet_manufacturing",
+        "corrugated_roll_manufacturing"
+      ],
+      "phone": "079-25831273",
+      "email": null,
+      "website": null,
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://www.gujaratdirectory.com/district/ahmedabad/corrugated-boxes.html"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "confirmed",
+      "notes": "Directory listing: paper corrugated roll, sheets and boxes."
+    },
+    {
+      "id": "amd-shree-ram-packing",
+      "name": "Shree Ram Packing Industries",
+      "address": "Plot No. 1710, Phase III, GIDC Estate, Vatva, Ahmedabad 382445",
+      "industrial_area": "Vatva GIDC",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "382445",
+      "latitude": 22.9752916,
+      "longitude": 72.6430213,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing"
+      ],
+      "phone": "079-25830157",
+      "email": null,
+      "website": null,
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://www.gujaratdirectory.com/district/ahmedabad/corrugated-boxes.html"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "confirmed",
+      "notes": "Directory listing: manufacturer of corrugated paper boxes."
+    },
+    {
+      "id": "amd-shri-gayatri",
+      "name": "Shri Gayatri Packaging",
+      "address": "3, Satyam Sagar Shopping Centre, Vinzol Road, Opp. Nilkanth Society, Vatva, Ahmedabad 382440",
+      "industrial_area": "Vatva GIDC",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "382440",
+      "latitude": 22.9752916,
+      "longitude": 72.6430213,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard",
+        "plastic_packaging"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box",
+        "corrugated_sheet",
+        "corrugated_roll",
+        "pp_bag"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing"
+      ],
+      "phone": "9427908807",
+      "email": null,
+      "website": null,
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://www.gujaratdirectory.com/district/ahmedabad/corrugated-boxes.html"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "potential",
+      "notes": "Directory listing mentions corrugated box and PP bag manufacture."
+    },
+    {
+      "id": "amd-uma-packaging",
+      "name": "Uma Packaging",
+      "address": "C/1/1110, Phase 4, Nr. Gayatri Mandir, GIDC Naroda, Ahmedabad 382330",
+      "industrial_area": "Naroda GIDC",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "382330",
+      "latitude": 23.0825911,
+      "longitude": 72.6636302,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard",
+        "paperboard"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box",
+        "corrugated_sheet",
+        "corrugated_roll",
+        "duplex_box"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing",
+        "corrugated_sheet_manufacturing",
+        "corrugated_roll_manufacturing",
+        "duplex_box_manufacturing",
+        "printing"
+      ],
+      "phone": "9714841234",
+      "email": null,
+      "website": null,
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://www.gujaratdirectory.com/district/ahmedabad/corrugated-boxes.html"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "confirmed",
+      "notes": "Directory listing: corrugated and duplex boxes with printing."
+    },
+    {
+      "id": "amd-swastik-packaging",
+      "name": "Swastik Packaging",
+      "address": "Siddheswari Estate, Near Sadvichar Eye Hospital, GIDC Naroda, Ahmedabad 382330",
+      "industrial_area": "Naroda GIDC",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "382330",
+      "latitude": 23.0825911,
+      "longitude": 72.6636302,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing"
+      ],
+      "phone": "079-22822131",
+      "email": null,
+      "website": null,
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://www.gujaratdirectory.com/district/ahmedabad/corrugated-boxes.html"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "confirmed",
+      "notes": "Directory listing: all types of corrugated box manufacturer."
+    },
+    {
+      "id": "amd-pramukh-packaging",
+      "name": "Pramukh Packaging Industries",
+      "address": "408, E/13-14, Rolan Industrial Estate, B/h. Mony Hotel, Narol Naroda Highway, Gita Process House Lane, Isanpur, Ahmedabad 382443",
+      "industrial_area": "Isanpur",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "382443",
+      "latitude": 22.9811295,
+      "longitude": 72.6012948,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box",
+        "corrugated_sheet",
+        "corrugated_roll"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing",
+        "corrugated_sheet_manufacturing",
+        "corrugated_roll_manufacturing",
+        "printing"
+      ],
+      "phone": "079-25731625",
+      "email": null,
+      "website": null,
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://www.gujaratdirectory.com/district/ahmedabad/corrugated-boxes.html"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "confirmed",
+      "notes": "Directory listing: corrugated sheets, rolls and boxes with printing."
+    },
+    {
+      "id": "amd-ambey-enterprise",
+      "name": "Ambey Enterprise",
+      "address": "270, Haripura, Asarwa, Ahmedabad 380022",
+      "industrial_area": "Asarwa",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "380022",
+      "latitude": 23.0472488,
+      "longitude": 72.6088046,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard",
+        "paperboard"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box",
+        "cardboard_box"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing"
+      ],
+      "phone": "9377001719",
+      "email": null,
+      "website": null,
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://www.gujaratdirectory.com/district/ahmedabad/corrugated-boxes.html"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "confirmed",
+      "notes": "Directory listing: corrugated and cardboard box manufacture."
+    },
+    {
+      "id": "amd-ab-packaging",
+      "name": "A.B. Packaging",
+      "address": "912, Tokersa Street, Opp. Gaikwad Haveli, Raikhad, Ahmedabad 380001",
+      "industrial_area": "Raipur",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "380001",
+      "latitude": 23.0205453,
+      "longitude": 72.5899775,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box",
+        "corrugated_sheet",
+        "corrugated_roll"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing",
+        "corrugated_sheet_manufacturing",
+        "corrugated_roll_manufacturing"
+      ],
+      "phone": "9824041323",
+      "email": null,
+      "website": null,
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://www.gujaratdirectory.com/district/ahmedabad/corrugated-boxes.html"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "confirmed",
+      "notes": "Directory listing: specialised in corrugated rolls, sheets and boxes."
+    },
+    {
+      "id": "amd-deep-print-house",
+      "name": "Deep Print House",
+      "address": "Opp. Rameshwar Park, B.R.T.S. Bus Stop, Rajendra Park Char Rasta, N.H.-8, Ahmedabad 380023",
+      "industrial_area": "Bapunagar",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "380023",
+      "latitude": 23.0324369,
+      "longitude": 72.6313566,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard",
+        "paperboard"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box",
+        "corrugated_sheet",
+        "corrugated_roll",
+        "paper_box"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing",
+        "corrugated_sheet_manufacturing",
+        "corrugated_roll_manufacturing",
+        "paper_box_manufacturing"
+      ],
+      "phone": "079-22910994",
+      "email": null,
+      "website": null,
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://www.gujaratdirectory.com/district/ahmedabad/corrugated-boxes.html"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "confirmed",
+      "notes": "Directory listing: manufacturer of paper and corrugated boxes."
+    },
+    {
+      "id": "amd-parko-industries",
+      "name": "Parko Industries",
+      "address": "Bapunagar, Ahmedabad 380006",
+      "industrial_area": "Bapunagar",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "380006",
+      "latitude": 23.0324369,
+      "longitude": 72.6313566,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard",
+        "paperboard"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box",
+        "corrugated_sheet",
+        "corrugated_roll",
+        "duplex_box"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing",
+        "corrugated_sheet_manufacturing",
+        "corrugated_roll_manufacturing",
+        "duplex_box_manufacturing",
+        "printing"
+      ],
+      "phone": "079-22741457",
+      "email": null,
+      "website": null,
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://www.gujaratdirectory.com/district/ahmedabad/corrugated-boxes.html"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "confirmed",
+      "notes": "Directory listing: corrugated boxes, duplex boxes and printed packaging."
+    },
+    {
+      "id": "amd-sunpack",
+      "name": "Sunpack Industries",
+      "address": "Nr. Unipole Plastic Industries, Odhav Road, Ahmedabad 382415",
+      "industrial_area": "Odhav",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "382415",
+      "latitude": 23.0255796,
+      "longitude": 72.6653505,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box",
+        "corrugated_sheet",
+        "corrugated_roll",
+        "pallet"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing",
+        "corrugated_sheet_manufacturing",
+        "corrugated_roll_manufacturing",
+        "wooden_box_manufacturing"
+      ],
+      "phone": "9825926222",
+      "email": null,
+      "website": null,
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://www.gujaratdirectory.com/district/ahmedabad/corrugated-boxes.html"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "potential",
+      "notes": "Directory listing: corrugated boxes, pallets and sheets; also wooden boxes."
+    },
+    {
+      "id": "amd-sac-industries",
+      "name": "SAC Industries",
+      "address": "Sola Road, Ahmedabad 380061",
+      "industrial_area": "Sola Road",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "380061",
+      "latitude": 23.0620633,
+      "longitude": 72.5341209,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box",
+        "printed_corrugated_box"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing",
+        "printing"
+      ],
+      "phone": "9825959298",
+      "email": null,
+      "website": null,
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://www.gujaratdirectory.com/district/ahmedabad/corrugated-boxes.html"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "potential",
+      "notes": "Directory listing: corrugated boxes including printed single-piece styles."
+    },
+    {
+      "id": "amd-jayram-corru-box",
+      "name": "Jayram Corru-Box Pvt Ltd",
+      "address": "B-16, GIDC Residence Quarters, Nr. Neelkanth Mahadev, Phase I, Naroda, Ahmedabad 380025",
+      "industrial_area": "Naroda GIDC",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "380025",
+      "latitude": 23.0825911,
+      "longitude": 72.6636302,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box",
+        "corrugated_sheet",
+        "corrugated_roll",
+        "printed_corrugated_box"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing",
+        "corrugated_sheet_manufacturing",
+        "corrugated_roll_manufacturing",
+        "printing"
+      ],
+      "phone": "079-22820336",
+      "email": null,
+      "website": null,
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://www.gujaratdirectory.com/district/ahmedabad/corrugated-boxes.html"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "confirmed",
+      "notes": "Directory listing: printed corrugated box and sheets."
+    },
+    {
+      "id": "amd-atul-paper-box",
+      "name": "Atul Paper Box",
+      "address": "Relief Road, Ahmedabad",
+      "industrial_area": "Relief Road",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "380001",
+      "latitude": 23.0279471,
+      "longitude": 72.5996043,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing"
+      ],
+      "phone": "9980698574",
+      "email": null,
+      "website": null,
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://www.justdial.com/Ahmedabad/Corrugated-Box-Manufacturers/nct-10139068"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "potential",
+      "notes": "Public directory listing as corrugated box manufacturer on Relief Road."
+    },
+    {
+      "id": "amd-core-emballage",
+      "name": "Core Emballage Ltd",
+      "address": "Core House, Off C.G. Road, Nr. Parimal Garden, Opp. Anand Mangal-3, Ellisbridge, Ahmedabad 380006",
+      "industrial_area": "Parimal Garden",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "380006",
+      "latitude": 23.020404,
+      "longitude": 72.556059,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box",
+        "corrugated_sheet",
+        "corrugated_roll",
+        "jumbo_box"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing",
+        "corrugated_sheet_manufacturing",
+        "corrugated_roll_manufacturing",
+        "jumbo_box_manufacturing"
+      ],
+      "phone": "079-26461629",
+      "email": null,
+      "website": null,
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://www.gujaratdirectory.com/district/ahmedabad/corrugated-boxes.html"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "potential",
+      "notes": "Directory listing for corrugation boxes and jumbo boxes; address is a city office location."
+    },
+    {
+      "id": "amd-cel-packaging",
+      "name": "CEL Packaging Pvt Ltd",
+      "address": "Opp. Doctor House, Ellisbridge, Ahmedabad 380006",
+      "industrial_area": "Ellisbridge",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "380006",
+      "latitude": 23.0230917,
+      "longitude": 72.5719841,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box",
+        "corrugated_sheet",
+        "corrugated_roll",
+        "corrugation_tray",
+        "jumbo_box"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing",
+        "corrugated_sheet_manufacturing",
+        "corrugated_roll_manufacturing"
+      ],
+      "phone": "079-29992289",
+      "email": null,
+      "website": null,
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://www.gujaratdirectory.com/district/ahmedabad/corrugated-boxes.html"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "potential",
+      "notes": "Directory listing for corrugation box, tray, sheet and jumbo box; Ellisbridge address may be an office."
+    },
+    {
+      "id": "amd-packart-innovation",
+      "name": "Packart Innovation",
+      "address": "Near Parijat Heights, Vatva, Ahmedabad",
+      "industrial_area": "Vatva GIDC",
+      "city": "Ahmedabad",
+      "state": "Gujarat",
+      "pin": "382445",
+      "latitude": 22.9752916,
+      "longitude": 72.6430213,
+      "coordinate_source": "openstreetmap_nominatim_industrial_area",
+      "coordinate_status": "approximate",
+      "materials": [
+        "corrugated_cardboard"
+      ],
+      "material_grades": [],
+      "packaging_types": [
+        "rsc_box"
+      ],
+      "capabilities": [
+        "corrugated_box_manufacturing"
+      ],
+      "phone": "8792663060",
+      "email": null,
+      "website": null,
+      "moq": null,
+      "delivery": null,
+      "sources": [
+        "https://www.justdial.com/Ahmedabad/Corrugated-Box-Manufacturers/nct-10139068"
+      ],
+      "last_verified": "2026-12-13",
+      "active": true,
+      "capability_status": "potential",
+      "notes": "Public directory listing as corrugated box manufacturer in Vatva."
+    }
+  ]
+}

@@ -20,5 +20,6 @@ generated carton is available until the page is refreshed.
   enter. **Material Optimization** compares catalogue options and can prioritise
   cost or material use; material use is not a carbon or sustainability score.
 
-Run `npm test`, `npm run lint`, and `npm run build` to check changes. Material
-comparisons use the FastAPI service; Vite proxies `/api` to port 8000 locally.
+Run `npm test`, `npm run lint`, and `npm run build` to check changes (same steps as
+CI). Material comparisons use the FastAPI service; Vite proxies `/api` to port
+8000 locally. Deploy and Groq setup: [`docs/DEPLOYMENT.md`](../docs/DEPLOYMENT.md).

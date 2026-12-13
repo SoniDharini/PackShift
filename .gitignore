@@ -5,12 +5,19 @@ desktop.ini
 
 # Editors
 .idea/
+.vscode/
+!.vscode/extensions.json
+.cursor/
 *.swp
 
 # Local secrets
 .env
 .env.*
 !.env.example
+
+# Groq dev caches (written next to backend/.env)
+.groq_cache.json
+.groq_usage.json
 
 # Local environments and build output. Render installs and builds these itself.
 node_modules/
