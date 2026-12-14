@@ -1,108 +1,104 @@
+import { useTranslation } from 'react-i18next'
+import { lt } from '../../i18n/index.ts'
 import { describeEvaluation } from '../../lib/evaluationCopy.ts'
 import { formatArea, formatDims, formatLitres, formatMoney, formatPct } from '../../lib/format.ts'
 import { cn } from '../../lib/cn.ts'
 import type { PackagingDesign } from '../../types/packaging.ts'
 
 export function ComparisonTable({ designs, selectedId }: { designs: PackagingDesign[]; selectedId: string }) {
+  const { t } = useTranslation()
   const existing = designs[0]?.existing ?? null
   const selected = designs.find((design) => design.material.id === selectedId) ?? designs[0]
   const view = selected ? describeEvaluation(selected, null, false, designs) : null
   const options = new Map((view?.costOptions ?? []).map((item) => [item.id, item]))
+  const difference = (value: number | null | undefined) =>
+    value == null ? '—' : value === 0 ? t('words.same') : t(value > 0 ? 'optimization:table.amountMore' : 'optimization:table.amountLess', { amount: formatMoney(Math.abs(value)) })
   const rows = [
     {
-      label: 'Outer size',
+      label: t('optimization:table.outerSize'),
       existing: existing ? formatDims(existing.size) : '—',
       cell: (design: PackagingDesign) => formatDims(design.external),
     },
     {
-      label: 'Volume',
+      label: t('optimization:table.volume'),
       existing: existing
-        ? existing.basis === 'external'
-          ? `${formatLitres(existing.volume)} outer`
-          : existing.basis === 'internal'
-            ? `${formatLitres(existing.volume)} internal`
-            : `${formatLitres(existing.volume)} stated`
+        ? t(existing.basis === 'external' ? 'optimization:table.valueOuter' : existing.basis === 'internal' ? 'optimization:table.valueInternal' : 'optimization:table.valueStated', { value: formatLitres(existing.volume) })
         : '—',
       cell: (design: PackagingDesign) => formatLitres(design.externalVolume),
     },
     {
-      label: 'Unused volume',
-      existing: !existing ? '—' : view?.showExistingUnused ? formatPct(existing.emptySpacePct) : 'Not available',
+      label: t('optimization:table.unused'),
+      existing: !existing ? '—' : view?.showExistingUnused ? formatPct(existing.emptySpacePct) : t('optimization:table.notAvailable'),
       cell: (design: PackagingDesign) => formatPct(design.emptySpacePct),
     },
     {
-      label: 'Sheet / unit',
-      existing: !existing ? '—' : view?.showExistingSheet ? formatArea(existing.estimatedBlankAreaM2) : 'Not applicable',
+      label: t('optimization:table.sheet'),
+      existing: !existing ? '—' : view?.showExistingSheet ? formatArea(existing.estimatedBlankAreaM2) : t('optimization:table.notApplicable'),
       cell: (design: PackagingDesign) => formatArea(design.blankAreaM2),
     },
     {
-      label: 'Insert',
-      existing: 'Not entered',
-      cell: (design: PackagingDesign) => design.material.insertName ?? 'None',
+      label: t('optimization:table.insert'),
+      existing: t('optimization:table.notEntered'),
+      cell: (design: PackagingDesign) => (design.material.insertName ? t(`optimization:board.items.${design.material.id}.insertName`, design.material.insertName) : t('words.none')),
     },
     {
-      label: 'Unit cost',
+      label: t('optimization:table.unitCost'),
       existing: existing ? formatMoney(existing.unitCost) : '—',
       cell: (design: PackagingDesign) => formatMoney(design.unitCost),
     },
     {
-      label: 'Order cost',
+      label: t('optimization:table.orderCost'),
       existing: existing ? formatMoney(existing.orderCost) : '—',
       cell: (design: PackagingDesign) => formatMoney(design.orderCost),
     },
     {
-      label: 'Difference / unit',
-      existing: existing ? 'Baseline' : '—',
+      label: t('optimization:table.diffUnit'),
+      existing: existing ? t('optimization:table.baseline') : '—',
+      cell: (design: PackagingDesign) => difference(options.get(design.material.id)?.perUnitDifference),
+    },
+    {
+      label: t('optimization:table.diffOrder'),
+      existing: existing ? t('optimization:table.baseline') : '—',
+      cell: (design: PackagingDesign) => difference(options.get(design.material.id)?.orderDifference),
+    },
+    {
+      label: t('optimization:table.fits'),
+      existing: '—',
+      cell: (design: PackagingDesign) => t(options.get(design.material.id)?.fitsRequiredInside ? 'words.yes' : 'words.no'),
+    },
+    {
+      label: t('optimization:table.protection'),
+      existing: '—',
+      cell: (design: PackagingDesign) => t(options.get(design.material.id)?.protectionTested ? 'optimization:table.tested' : 'optimization:table.notTested'),
+    },
+    {
+      label: t('optimization:table.recommendation'),
+      existing: '—',
       cell: (design: PackagingDesign) => {
-        const value = options.get(design.material.id)?.perUnitDifference
-        return value == null ? '—' : value === 0 ? 'Same' : `${formatMoney(Math.abs(value))} ${value > 0 ? 'more' : 'less'}`
+        const text = options.get(design.material.id)?.recommendation
+        return text ? lt(text) : '—'
       },
-    },
-    {
-      label: 'Order difference',
-      existing: existing ? 'Baseline' : '—',
-      cell: (design: PackagingDesign) => {
-        const value = options.get(design.material.id)?.orderDifference
-        return value == null ? '—' : value === 0 ? 'Same' : `${formatMoney(Math.abs(value))} ${value > 0 ? 'more' : 'less'}`
-      },
-    },
-    {
-      label: 'Fits required size',
-      existing: '—',
-      cell: (design: PackagingDesign) => (options.get(design.material.id)?.fitsRequiredInside ? 'Yes' : 'No'),
-    },
-    {
-      label: 'Protection test',
-      existing: '—',
-      cell: (design: PackagingDesign) => (options.get(design.material.id)?.protectionTested ? 'Tested' : 'Not tested'),
-    },
-    {
-      label: 'Recommendation',
-      existing: '—',
-      cell: (design: PackagingDesign) => options.get(design.material.id)?.recommendation ?? '—',
     },
   ]
 
   return (
     <section className="rounded-2xl border border-line bg-white shadow-card">
       <div className="border-b border-line px-5 py-4">
-        <h2 className="font-display text-xl font-semibold">Comparison</h2>
-        <p className="mt-1 text-sm text-secondary">
-          Existing cost is the figure you entered. Proposed costs are estimated from sheet area and the editable prices.
-        </p>
+        <h2 className="font-display text-xl font-semibold">{t('optimization:table.title')}</h2>
+        <p className="mt-1 text-sm text-secondary">{t('optimization:table.intro')}</p>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] text-left text-sm">
           <thead className="text-xs uppercase tracking-[0.12em] text-secondary">
             <tr className="border-b border-line">
-              <th className="px-5 py-3 font-semibold">Measure</th>
-              <th className="px-4 py-3 font-semibold">Existing</th>
+              <th className="px-5 py-3 font-semibold">{t('optimization:table.measure')}</th>
+              <th className="px-4 py-3 font-semibold">{t('optimization:table.existing')}</th>
               {designs.map((design) => (
                 <th
                   key={design.material.id}
                   className={cn('px-4 py-3 font-semibold', design.material.id === selectedId && 'bg-emerald/10 text-forest')}
                 >
-                  {design.material.name}
+                  {t(`optimization:board.items.${design.material.id}.name`, design.material.name)}
                 </th>
               ))}
             </tr>

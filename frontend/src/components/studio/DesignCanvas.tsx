@@ -12,6 +12,7 @@ import {
   ZoomOut,
 } from 'lucide-react'
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { buildDieline } from '../../lib/dieline.ts'
 import { buildDimensions } from '../../lib/drawings.ts'
 import { downloadSvg, type VectorDrawing } from '../../lib/svg.ts'
@@ -42,6 +43,7 @@ function VectorStage({ drawing, zoom }: { drawing: VectorDrawing; zoom: number }
 }
 
 export function DesignCanvas({ committed = false }: { committed?: boolean }) {
+  const { t } = useTranslation()
   const { liveDesign, committedDesign, status, isDirty } = useDesign()
   const shown: PackagingDesign | null = committed ? committedDesign : liveDesign
   const [sheet, setSheet] = useState<Sheet>('3d')
@@ -99,12 +101,12 @@ export function DesignCanvas({ committed = false }: { committed?: boolean }) {
   return (
     <div ref={frameRef} className="flex min-h-[26rem] flex-col bg-[#F3F5F0] fullscreen:h-full">
       <div className="flex flex-wrap items-center gap-2 border-b border-line bg-white/95 px-3 py-2">
-        <div className="flex rounded-lg bg-cream p-1" role="tablist" aria-label="Drawing views">
+        <div className="flex rounded-lg bg-cream p-1" role="tablist" aria-label={t('packaging:canvas.views')}>
           {(
             [
-              ['3d', '3D', Move3d],
-              ['dieline', '2D layout', PenLine],
-              ['dimensions', 'Dimensions', Grid3x3],
+              ['3d', 'tab3d', Move3d],
+              ['dieline', 'tab2d', PenLine],
+              ['dimensions', 'tabDimensions', Grid3x3],
             ] as const
           ).map(([id, label, Icon]) => (
             <button
@@ -114,34 +116,34 @@ export function DesignCanvas({ committed = false }: { committed?: boolean }) {
               aria-selected={sheet === id}
               onClick={() => setSheet(id)}
               className={cn(
-                'inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-xs font-semibold sm:px-2.5',
+                'inline-flex min-h-10 items-center gap-1.5 rounded-md px-2 py-1 text-xs font-semibold sm:px-2.5',
                 sheet === id ? 'bg-white text-forest shadow-sm' : 'text-secondary hover:text-forest',
               )}
             >
               <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-              {label}
+              {t(`packaging:canvas.${label}`)}
             </button>
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-1 sm:ml-auto">
-          <IconButton label="Zoom out" onClick={() => zoom('out')}><ZoomOut className="h-4 w-4" /></IconButton>
-          <IconButton label="Zoom in" onClick={() => zoom('in')}><ZoomIn className="h-4 w-4" /></IconButton>
-          <IconButton label="Reset view" onClick={reset}><RotateCcw className="h-4 w-4" /></IconButton>
-          <button type="button" onClick={download} disabled={!shown} className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-line px-2.5 text-xs font-semibold disabled:opacity-40">
-            <Download className="size-4" aria-hidden="true" /> Download SVG
+          <IconButton label={t('packaging:canvas.zoomOut')} onClick={() => zoom('out')}><ZoomOut className="h-4 w-4" /></IconButton>
+          <IconButton label={t('packaging:canvas.zoomIn')} onClick={() => zoom('in')}><ZoomIn className="h-4 w-4" /></IconButton>
+          <IconButton label={t('packaging:canvas.reset')} onClick={reset}><RotateCcw className="h-4 w-4" /></IconButton>
+          <button type="button" onClick={download} disabled={!shown} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-xs font-semibold disabled:opacity-40">
+            <Download className="size-4 shrink-0" aria-hidden="true" /> {t('packaging:canvas.download')}
           </button>
         </div>
         <details className="w-full border-t border-line text-sm">
-          <summary className="cursor-pointer py-2 font-medium">More view options</summary>
+          <summary className="cursor-pointer py-2 font-medium">{t('packaging:canvas.more')}</summary>
           <div className="flex flex-wrap items-center gap-1 pb-1">
           {sheet === '3d' ? <>
-          <div className="flex flex-wrap rounded-lg bg-cream p-1" role="group" aria-label="Camera">
+          <div className="flex flex-wrap rounded-lg bg-cream p-1" role="group" aria-label={t('packaging:canvas.camera')}>
             {(
               [
-                ['iso', 'Isometric'],
-                ['front', 'Front'],
-                ['top', 'Aerial'],
-                ['side', 'Side'],
+                ['iso', 'iso'],
+                ['front', 'front'],
+                ['top', 'top'],
+                ['side', 'side'],
               ] as const
             ).map(([view, label]) => (
               <button
@@ -150,19 +152,19 @@ export function DesignCanvas({ committed = false }: { committed?: boolean }) {
                 aria-pressed={cameraView === view}
                 onClick={() => chooseView(view)}
                 className={cn(
-                  'h-8 rounded-md px-2.5 text-xs font-semibold',
+                  'min-h-8 rounded-md px-2.5 text-xs font-semibold',
                   cameraView === view ? 'bg-white text-forest shadow-sm' : 'text-secondary hover:text-forest',
                 )}
               >
-                {label}
+                {t(`packaging:canvas.${label}`)}
               </button>
             ))}
           </div>
               {(
                 [
-                  ['solid', 'Solid'],
-                  ['ghost', 'Ghosted'],
-                  ['wire', 'Wire'],
+                  ['solid', 'solid'],
+                  ['ghost', 'ghost'],
+                  ['wire', 'wire'],
                 ] as const
               ).map(([id, label]) => (
                 <button
@@ -171,11 +173,11 @@ export function DesignCanvas({ committed = false }: { committed?: boolean }) {
                   aria-pressed={shade === id}
                   onClick={() => setShade(id)}
                   className={cn(
-                    'h-8 rounded-lg px-2.5 text-xs font-semibold',
+                    'min-h-8 rounded-lg px-2.5 text-xs font-semibold',
                     shade === id ? 'bg-white text-forest shadow-sm' : 'text-secondary hover:bg-white',
                   )}
                 >
-                  {label}
+                  {t(`packaging:canvas.${label}`)}
                 </button>
               ))}
               {shown?.mode === 'redesign' ? (
@@ -187,16 +189,16 @@ export function DesignCanvas({ committed = false }: { committed?: boolean }) {
                     setViewSignal((value) => value + 1)
                   }}
                   className={cn(
-                    'inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold',
+                    'inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold',
                     showOutline ? 'bg-white text-forest shadow-sm' : 'text-secondary hover:bg-white',
                   )}
                 >
                   <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                  Existing
+                  {t('packaging:canvas.existing')}
                 </button>
               ) : null}
           </> : null}
-          <IconButton label={fullscreen ? 'Exit fullscreen' : 'Fullscreen'} onClick={toggleFullscreen}>
+          <IconButton label={t(fullscreen ? 'packaging:canvas.exitFullscreen' : 'packaging:canvas.fullscreen')} onClick={toggleFullscreen}>
             {fullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
           </IconButton>
           </div>
@@ -210,16 +212,16 @@ export function DesignCanvas({ committed = false }: { committed?: boolean }) {
         {shown && sheet === '3d' && !committed ? (
           <div className="pointer-events-none absolute left-5 top-5 z-10 hidden max-w-[16rem] sm:block">
             <p className="font-display text-sm font-semibold">{shown.productName}</p>
-            <p className="text-xs text-secondary">Product {formatDims(shown.product)}</p>
-            <p className="text-xs text-secondary">Internal {formatDims(shown.internal)}</p>
-            <p className="text-xs text-secondary">Outer {formatDims(shown.external)}</p>
+            <p className="text-xs text-secondary">{t('packaging:canvas.product', { size: formatDims(shown.product) })}</p>
+            <p className="text-xs text-secondary">{t('packaging:canvas.internal', { size: formatDims(shown.internal) })}</p>
+            <p className="text-xs text-secondary">{t('packaging:canvas.outer', { size: formatDims(shown.external) })}</p>
             <p className="text-xs text-secondary">
-              Clearance {placement ? `${formatNumber(placement.clearanceMm.l)} / ${formatNumber(placement.clearanceMm.w)} / ${formatNumber(placement.clearanceMm.h)} mm` : ''}, product centered
+              {t('packaging:canvas.clearance', { values: placement ? `${formatNumber(placement.clearanceMm.l)} / ${formatNumber(placement.clearanceMm.w)} / ${formatNumber(placement.clearanceMm.h)} mm` : '' })}
             </p>
             {shown.existing && statedPackTooSmall(shown.product, shown.existing.size) ? (
-              <p className="mt-1 text-xs text-danger">The stated pack is smaller than the product. The product is not scaled down.</p>
+              <p className="mt-1 text-xs text-danger">{t('packaging:canvas.tooSmall')}</p>
             ) : null}
-            {isDirty ? <p className="mt-1 text-xs text-secondary">Draft preview</p> : null}
+            {isDirty ? <p className="mt-1 text-xs text-secondary">{t('packaging:canvas.draft')}</p> : null}
           </div>
         ) : null}
         {sheet === '3d' && shown ? (
@@ -229,7 +231,7 @@ export function DesignCanvas({ committed = false }: { committed?: boolean }) {
                 <div className="grid h-full place-items-center text-sm text-secondary">
                   <span className="inline-flex items-center gap-2">
                     <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    Preparing the 3D preview
+                    {t('packaging:canvas.preparing')}
                   </span>
                 </div>
               }
@@ -252,12 +254,12 @@ export function DesignCanvas({ committed = false }: { committed?: boolean }) {
           <div className="absolute inset-0 z-20 grid place-items-center bg-white/55 backdrop-blur-[1px]">
             <div className="flex items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 text-sm shadow-card">
               <LoaderCircle className="h-4 w-4 animate-spin text-emerald-deep" aria-hidden="true" />
-              Calculating blank size, outer dimensions, and cost.
+              {t('packaging:canvas.calculating')}
             </div>
           </div>
         ) : null}
         {sheet === '3d' ? (
-          <p className="pointer-events-none absolute bottom-4 left-5 z-10 text-[11px] text-secondary">Drag to rotate · scroll to zoom</p>
+          <p className="pointer-events-none absolute bottom-4 left-5 z-10 text-[11px] text-secondary">{t('packaging:canvas.hint')}</p>
         ) : null}
       </div>
     </div>

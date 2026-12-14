@@ -78,7 +78,7 @@ def test_existing_box_cheaper_reports_an_increase_not_savings(tmp_path: Path) ->
     result = run(tmp_path, mug_request(current_packaging={"material_name": "Virgin kraft corrugated cardboard", "cost_per_box_inr": 12}))
     assert result["savings"]["direction"] == "increase"
     assert result["savings"]["per_box_inr"] == -2.5
-    assert "costs less than every suitable option" in result["message"]
+    assert "costs less than every suitable board option" in result["message"]
 
 
 def test_without_current_cost_there_is_no_saving(tmp_path: Path) -> None:

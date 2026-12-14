@@ -1,0 +1,55 @@
+{
+  "skip": "सीधे मुख्य जानकारी पर जाएं",
+  "untranslated": "मूल जानकारी अंग्रेज़ी में",
+  "language": { "label": "भाषा" },
+  "nav": {
+    "workspace": "मेन्यू",
+    "overview": "डैशबोर्ड",
+    "create": "नई पैकेजिंग बनाएं",
+    "redesign": "मौजूदा पैकेजिंग सुधारें",
+    "cost": "लागत कम करें",
+    "material": "बेहतर सामग्री चुनें",
+    "vendors": "नजदीकी सप्लायर खोजें",
+    "home": "PackShift डैशबोर्ड",
+    "expand": "साइडबार खोलें",
+    "collapse": "साइडबार छोटा करें",
+    "openMenu": "मेन्यू खोलें",
+    "closeMenu": "मेन्यू बंद करें"
+  },
+  "shell": { "estimateNote": "यह एक अनुमान है, फैक्ट्री में बनाने का पक्का नाप नहीं।" },
+  "title": {
+    "overview": "डैशबोर्ड — PackShift",
+    "create": "नई पैकेजिंग बनाएं — PackShift",
+    "redesign": "मौजूदा पैकेजिंग सुधारें — PackShift",
+    "cost": "पैकेजिंग की लागत कम करें — PackShift",
+    "material": "बेहतर सामग्री खोजें — PackShift",
+    "vendors": "नजदीकी सप्लायर खोजें — PackShift"
+  },
+  "actions": {
+    "createPackaging": "नई पैकेजिंग बनाएं",
+    "redesignPackaging": "मौजूदा पैकेजिंग सुधारें",
+    "findVendors": "नजदीकी सप्लायर खोजें",
+    "tryAgain": "दोबारा कोशिश करें",
+    "viewDetails": "पूरी जानकारी देखें"
+  },
+  "startFirst": "पहले एक पैकेजिंग डिज़ाइन बनाएं",
+  "detailsKept": "आपकी भरी हुई जानकारी सुरक्षित है।",
+  "materials": {
+    "standard": "नालीदार गत्ता",
+    "recycled": "पुनर्चक्रित गत्ता",
+    "insert": "सुरक्षा इंसर्ट वाला गत्ता",
+    "choose": "सामग्री चुनें",
+    "other": "अन्य सामग्री — खुद लिखें",
+    "customLabel": "अपनी सामग्री लिखें",
+    "customPlaceholder": "जैसे PET प्लास्टिक, बगास, बांस का फाइबर"
+  },
+  "categories": {
+    "Drinkware": "मग और गिलास",
+    "Electronics": "इलेक्ट्रॉनिक्स",
+    "Cosmetics": "कॉस्मेटिक्स",
+    "Food": "खाने का सामान",
+    "Apparel": "कपड़े",
+    "General": "सामान्य"
+  },
+  "words": { "less": "कम", "more": "ज़्यादा", "same": "बराबर", "none": "कोई नहीं", "yes": "हां", "no": "नहीं" }
+}

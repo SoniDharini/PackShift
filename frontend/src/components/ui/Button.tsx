@@ -35,15 +35,17 @@ export function ButtonLink({
   variant = 'primary',
   size = 'md',
   className,
+  state,
 }: {
   to: string
   children: ReactNode
   variant?: Variant
   size?: Size
   className?: string
+  state?: unknown
 }) {
   return (
-    <Link to={to} className={cn(styles(variant, size), className)}>
+    <Link to={to} state={state} className={cn(styles(variant, size), className)}>
       {children}
     </Link>
   )

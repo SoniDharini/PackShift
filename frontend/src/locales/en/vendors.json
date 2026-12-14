@@ -1,0 +1,91 @@
+{
+  "title": "Find Nearby Vendors",
+  "intro": "Find packaging manufacturers near you for the packaging PackShift recommended.",
+  "needDesign": "Create or redesign a box first. The vendor search uses that packaging requirement, so you do not have to type it again.",
+  "regionNote": "Currently available in Ahmedabad only.",
+  "summary": {
+    "title": "Packaging requirement",
+    "product": "Product",
+    "material": "Recommended material",
+    "size": "Packaging dimensions",
+    "sizeValue": "Inside {{inside}} · Outside {{outside}}",
+    "quantity": "Required quantity",
+    "boxes": "{{count}} boxes",
+    "type": "Packaging type",
+    "typeValue": "Regular slotted carton (FEFCO 0201)"
+  },
+  "location": {
+    "title": "Your location",
+    "prompt": "Find packaging manufacturers near you.",
+    "useCurrent": "Use My Current Location",
+    "locating": "Finding your location…",
+    "retry": "Try Again",
+    "retryAccurate": "Try Again with Higher Accuracy",
+    "privacy": "Your location is used only for this search and is not saved."
+  },
+  "geo": {
+    "denied": "Please allow location access to find packaging manufacturers near you.",
+    "failed": "Your location could not be found. Please try again.",
+    "timeout": "Location request timed out. Please try again.",
+    "unsupported": "This browser cannot share your location.",
+    "insecure": "Location access needs a secure (HTTPS) connection.",
+    "accuracy": "A more accurate location is needed. Move closer to a window or enable precise location, then try again."
+  },
+  "finding": "Finding nearby manufacturers…",
+  "status": {
+    "outside_region": "Vendor recommendations are currently available only in Ahmedabad.",
+    "location_uncertain": "Your location reading is not accurate enough. Please try again for a clearer position.",
+    "invalid_location": "That location could not be used. Please try again.",
+    "boundary_unavailable": "The Ahmedabad coverage map is unavailable right now. Please try again later.",
+    "directory_unavailable": "The local vendor directory is unavailable right now. Please try again later.",
+    "no_results": "No suitable packaging manufacturers were found in the Ahmedabad directory for this material.",
+    "missing_directory": "The local vendor directory is unavailable right now. Please try again later.",
+    "invalid_directory": "The local vendor directory is unavailable right now. Please try again later.",
+    "network": "We couldn’t reach the vendor search. Check your connection and try again.",
+    "invalid": "Please check your details and try again.",
+    "unavailable": "Vendor search is not available right now. Please try again later."
+  },
+  "fallback": {
+    "action": "Search More Vendors on Google Maps",
+    "note": "This opens a Google Maps search in a new tab. It is an outside search, not a PackShift vendor recommendation."
+  },
+  "results": {
+    "title": "Nearby manufacturers",
+    "intro": "Ranked by documented packaging capability, then approximate straight-line distance. Distances are not road distances.",
+    "attribution": "Ahmedabad boundary map:"
+  },
+  "card": {
+    "confirmed": "Confirmed capability match",
+    "potential": "Potential vendor",
+    "confirmedNote": "Published information supports this packaging type. Confirm exact dimensions, grade and order quantity before ordering.",
+    "potentialNote": "General packaging capability is listed, but some requirements are unverified. Confirm before ordering.",
+    "distance": "About {{km}} km away (approximate straight-line distance, not by road)",
+    "distanceUnknown": "Distance unavailable",
+    "area": "{{area}}",
+    "call": "Call Vendor",
+    "website": "Visit Website",
+    "email": "Email Vendor",
+    "directions": "Get Directions",
+    "quote": "Request Quotation"
+  },
+  "quotation": {
+    "title": "Quotation request for {{vendor}}",
+    "note": "Copy this message and send it to the vendor yourself. PackShift does not send anything for you.",
+    "copy": "Copy Quotation",
+    "copied": "Copied",
+    "copyFailed": "Could not copy. Select the text and copy it yourself.",
+    "whatsapp": "Share on WhatsApp",
+    "whatsappNote": "WhatsApp opens so you can choose who to send it to. The vendor’s number may not be on WhatsApp.",
+    "email": "Share by Email",
+    "subject": "Quotation request for packaging boxes",
+    "close": "Close",
+    "packaging": "boxes (regular slotted carton, FEFCO 0201)",
+    "greeting": "Hello, I require {{quantity}} {{packaging}} for packing {{product}}.",
+    "material": "Material: {{material}}.",
+    "inside": "Required internal dimensions: {{size}}.",
+    "outside": "Approximate external dimensions: {{size}}.",
+    "protectionMedium": "The product needs extra protection in transit.",
+    "protectionHigh": "The product is fragile and needs protective packaging.",
+    "ask": "Please confirm manufacturing availability, material specifications, price per box, minimum order quantity, delivery time and delivery charges."
+  }
+}

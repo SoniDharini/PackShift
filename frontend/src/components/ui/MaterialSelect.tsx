@@ -1,13 +1,8 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { materialName } from '../../lib/studyInputs.ts'
 import type { MaterialOption } from '../../types/packaging.ts'
 import { Field } from './Field.tsx'
-
-function materialLabel(material: MaterialOption) {
-  if (material.id === 'standard') return 'Corrugated cardboard'
-  if (material.id === 'recycled') return 'Recycled cardboard'
-  return 'Cardboard with protective insert'
-}
 
 export function MaterialSelect({ id, label, value, materials, onChange, error, current = false }: {
   id: string
@@ -18,6 +13,7 @@ export function MaterialSelect({ id, label, value, materials, onChange, error, c
   error?: string
   current?: boolean
 }) {
+  const { t } = useTranslation()
   const [customEntry, setCustomEntry] = useState<string | null>(null)
   const normalized = materialName(value).toLowerCase()
   const known = materials.find((item) => item.name.toLowerCase() === normalized)
@@ -40,13 +36,13 @@ export function MaterialSelect({ id, label, value, materials, onChange, error, c
             onChange(materials.find((item) => item.id === option)?.name ?? '', option === 'other')
           }}
         >
-          <option value="" disabled>Choose a material</option>
-          {materials.map((item) => <option key={item.id} value={item.id}>{materialLabel(item)}</option>)}
-          <option value="other">Other — Enter Your Material</option>
+          <option value="" disabled>{t('materials.choose')}</option>
+          {materials.map((item) => <option key={item.id} value={item.id}>{t(`materials.${item.id}`)}</option>)}
+          <option value="other">{t('materials.other')}</option>
         </select>
       </label>
       {selected === 'other' ? (
-        <Field label="Enter Your Material" name={`${id}-custom`} value={value} inputMode="text" required placeholder="e.g., PET Plastic, Bagasse, Bamboo Fibre"
+        <Field label={t('materials.customLabel')} name={`${id}-custom`} value={value} inputMode="text" required placeholder={t('materials.customPlaceholder')}
           onChange={(text) => { setCustomEntry(text); onChange(text, true) }} error={error} />
       ) : error ? <p id={`${id}-error`} className="text-sm text-danger">{error}</p> : null}
     </div>

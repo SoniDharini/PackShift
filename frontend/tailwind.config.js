@@ -17,8 +17,8 @@ export default {
         danger: '#DC2626',
       },
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['"Plus Jakarta Sans"', 'Inter', 'ui-sans-serif', 'sans-serif'],
+        sans: ['Inter', '"Noto Sans Devanagari"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Plus Jakarta Sans"', 'Inter', '"Noto Sans Devanagari"', 'ui-sans-serif', 'sans-serif'],
       },
       boxShadow: {
         card: '0 1px 2px rgba(20, 41, 35, 0.04), 0 18px 40px -24px rgba(20, 41, 35, 0.22)',

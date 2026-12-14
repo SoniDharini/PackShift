@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { AppShell } from '../components/layout/AppShell.tsx'
 import { DesignCanvas } from '../components/studio/DesignCanvas.tsx'
@@ -17,20 +18,23 @@ export function StudioPage() {
 }
 
 function StudioFlow({ workflow }: { workflow: Mode }) {
+  const { t } = useTranslation()
   const [params, setParams] = useSearchParams()
   const [recommendation, setRecommendation] = useState<AutoResult | null>(null)
   const active = useRef(false)
   const { setMode, committedDesign, liveDesign } = useDesign()
   const routeView = params.get('view')
   const showResult = routeView === 'result' && committedDesign?.mode === workflow
-  const title = workflow === 'create' ? 'Create Packaging' : 'Redesign Packaging'
+  const title = t(workflow === 'create' ? 'nav.create' : 'nav.redesign')
+  const pageTitle = t(workflow === 'create' ? 'title.create' : 'title.redesign')
 
   useEffect(() => {
     active.current = true
     setMode(workflow)
-    document.title = `${title} — PackShift`
     return () => { active.current = false }
-  }, [setMode, title, workflow])
+  }, [setMode, workflow])
+
+  useEffect(() => { document.title = pageTitle }, [pageTitle])
 
   useEffect(() => {
     const main = document.getElementById('main')
@@ -60,10 +64,11 @@ function StudioFlow({ workflow }: { workflow: Mode }) {
 }
 
 function DraftPreview() {
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   return (
     <details className="overflow-hidden rounded-xl border border-line bg-white" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary className="min-h-11 cursor-pointer px-4 py-3 text-sm font-medium">Preview draft packaging</summary>
+      <summary className="min-h-11 cursor-pointer px-4 py-3 text-sm font-medium">{t('packaging:input.previewDraft')}</summary>
       {open ? <DesignCanvas /> : null}
     </details>
   )
