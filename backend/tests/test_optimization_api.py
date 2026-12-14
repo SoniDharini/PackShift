@@ -65,13 +65,22 @@ def test_unpriced_dataset_rows_still_get_a_board_recommendation(tmp_path: Path) 
             selected_material=None,
         )
         body = api.post("/api/optimization/recommendations", json=request).json()
+        # Best Balance keeps a paper alternative; it must not be labelled Most Affordable.
+        assert body["status"] == "success"
+        assert body["options"]
+        assert "Most Affordable" not in body["options"][0]["labels"]
+        assert body["options"][0]["unit_cost_inr"] > 5
+        assert "₹" in body["message"]
+        lowest = api.post("/api/optimization/recommendations", json={**request, "preference": "lowest_cost"}).json()
+        assert lowest["options"] == []
+        assert "Most Affordable" not in (lowest.get("message") or "")
+        assert lowest["status"] in {"already_lowest_cost", "incomplete_data", "needs_confirmation", "success"}
+        cost = api.post("/api/optimization/cost", json=request).json()
+        assert cost["status"] == "already_lowest_cost"
+        assert cost["savings"]["direction"] == "increase"
+        assert cost["recommendation"]["unit_cost_inr"] > 5
     finally:
         app.dependency_overrides.clear()
-    assert body["status"] == "already_lowest_cost"
-    assert body["options"] == []
-    assert "No lower-cost suitable alternative was found." in body["message"]
-    assert body["environmental_alternative"]["unit_cost_inr"] > 5
-    assert "₹" in body["message"]
 
 
 def test_material_and_recommendation_endpoints(api: TestClient) -> None:

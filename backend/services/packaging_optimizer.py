@@ -556,7 +556,7 @@ def overlay_market_result(result: dict[str, Any], request: dict[str, Any], polic
 
 
 def retain_existing_recommendation(result: dict[str, Any], evaluation: Evaluation, policy: dict[str, Any]) -> dict[str, Any]:
-    """Do not present a more expensive board as the recommendation when the user already pays less."""
+    """Drop false cost-saving claims; keep honest paper alternatives for plastic packs."""
     if paper_replacement_blocked(evaluation):
         result["options"] = []
         result["status"] = "barrier_retained"
@@ -577,30 +577,56 @@ def retain_existing_recommendation(result: dict[str, Any], evaluation: Evaluatio
     if cheaper:
         result["options"] = cheaper
         return result
+
     dearer = result["options"][0]
+    current_name = (evaluation.current.get("material_name") or "").lower()
+    plastic = re.search(r"\b(plastic|pet|polymer|hdpe|pvc)\b", current_name) is not None
+    preference = str(result.get("preference") or "balanced")
+    unit = dearer.get("unit_cost_inr")
+
+    # Sustainability / balance with plastic: show a paper option, never as "Most Affordable".
+    if plastic and unit is not None and preference in {"most_sustainable", "balanced"}:
+        labels = ["More Sustainable", "Paper-based alternative"] if preference == "most_sustainable" else ["Best Balance", "Paper-based alternative"]
+        extra = abs(float(unit) - float(current))
+        paper = {
+            **dearer,
+            "labels": labels,
+            "explanation": (
+                f"{dearer['material_name']} is a paper-based planning alternative to your plastic pack. "
+                f"It is estimated at ₹{float(unit):.2f} per carton, ₹{extra:.2f} more than you pay now. "
+                "It is not a cost saving and not a certified sustainability score."
+            ),
+        }
+        result["options"] = [paper]
+        result["environmental_alternative"] = paper
+        result["status"] = "success"
+        result["message"] = paper["explanation"]
+        return result
+
     result["options"] = []
     result["status"] = "already_lowest_cost"
     extra = ""
-    if dearer.get("unit_cost_inr") is not None:
-        extra = f" {dearer['material_name']} was estimated at ₹{dearer['unit_cost_inr']:.2f} per carton, which is more than you pay now."
-    current_name = (evaluation.current.get("material_name") or "").lower()
-    plastic = re.search(r"\b(plastic|pet|polymer|hdpe|pvc)\b", current_name) is not None
-    if plastic and dearer.get("unit_cost_inr") is not None:
-        result["environmental_alternative"] = {**dearer, "labels": ["Paper-based alternative"]}
-        extra += " It is shown as a paper-based planning option, not as a cost saving and not as a certified sustainability score."
+    if unit is not None:
+        extra = f" {dearer['material_name']} was estimated at ₹{float(unit):.2f} per carton, which is more than you pay now."
+    if plastic and unit is not None:
+        paper = {
+            **dearer,
+            "labels": ["Paper-based alternative"],
+            "explanation": (
+                f"{dearer['material_name']} is a paper-based planning option at ₹{float(unit):.2f} per carton. "
+                "It costs more than you pay now, so it is not recommended for cost reduction."
+            ),
+        }
+        result["environmental_alternative"] = paper
+        extra += " It is shown as a paper-based planning option, not as a cost saving."
     result["message"] = "No lower-cost suitable alternative was found." + extra
     return result
 
 
 def _with_planning_method(result: dict[str, Any], request: dict[str, Any]) -> dict[str, Any]:
-    from services.groq_service import planning_advice
-
-    advice = planning_advice(request)
-    result["recommendation_method"] = advice["method"]
-    result["planning_note"] = advice["note"]
-    accepted = advice.get("accepted") or []
-    if accepted:
-        result["ai_candidates"] = accepted
+    """Attach planning metadata without calling Groq (avoids timeouts on every request)."""
+    result["recommendation_method"] = result.get("recommendation_method") or "planning_rates"
+    result["planning_note"] = result.get("planning_note") or "PackShift used its built-in material rules and planning rates."
     return result
 
 

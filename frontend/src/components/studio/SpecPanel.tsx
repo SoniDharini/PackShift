@@ -15,6 +15,8 @@ export function SpecPanel({ onEdit, recommendation = null }: { onEdit: () => voi
   const warning = advice.dimensionStatus === 'UNDERSIZED' || advice.dimensionStatus === 'INSUFFICIENT_INFORMATION'
   const existing = design.existing
   const keep = recommendation?.decision === 'keep_existing' && existing
+  const boardAlt = keep ? recommendation?.alternative : null
+  const altOuter = boardAlt?.outer_mm
   const recommendedSize = keep ? (advice.existingOuter ?? existing.size) : advice.proposedOuter
   const recommendedUnit = (keep
     ? (recommendation?.recommended_material?.unit_cost_inr ?? existing.unitCost)
@@ -77,9 +79,15 @@ export function SpecPanel({ onEdit, recommendation = null }: { onEdit: () => voi
           <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <ResultRow label={`Current box (${advice.existingOuter ? 'outside' : 'as measured'})`} value={formatDims(advice.existingOuter ?? existing.size)} />
             <ResultRow label="Recommended (outside)" value={formatDims(recommendedSize)} />
-            <ResultRow label="Outside volume difference" value={keep ? 'No change' : advice.volumeChangePercent === null ? 'Outside size not known' : advice.volumeValue} />
+            <ResultRow label="Outside volume difference" value={keep ? 'No change (kept for cost)' : advice.volumeChangePercent === null ? 'Outside size not known' : advice.volumeValue} />
             <ResultRow label="Estimated cost difference per box" value={unitChange === null ? 'Not available' : unitChange === 0 ? 'No change' : `${formatMoney(Math.abs(unitChange))} ${unitChange < 0 ? 'less' : 'more'}`} />
           </dl>
+          {altOuter ? (
+            <p className="mt-3 text-sm leading-6 text-secondary">
+              If you switched to {boardAlt?.material_name}: outside about {formatDims({ l: altOuter.length, w: altOuter.width, h: altOuter.height })}
+              {boardAlt?.unit_cost_inr != null ? ` at ${formatMoney(boardAlt.unit_cost_inr)} per carton (planning rate)` : ''}.
+            </p>
+          ) : null}
           <p className="mt-4 text-sm leading-6 text-secondary">{keep ? recommendation?.explanation : advice.recommendation}</p>
         </section>
       ) : null}
@@ -95,16 +103,29 @@ export function SpecPanel({ onEdit, recommendation = null }: { onEdit: () => voi
             {recommendation.extra_cost && recommendation.alternative ? (
               <p className="mt-3 text-sm leading-6 text-secondary">
                 {recommendation.alternative.material_name} is a separate planning estimate at {formatMoney(recommendation.alternative.unit_cost_inr ?? 0)} per carton.
-                That is {formatSaving(recommendation.extra_cost, 'per_box_inr')} · {formatSaving(recommendation.extra_cost, 'total_inr')} for this order, so it is not the recommendation.
+                That is {formatSaving(recommendation.extra_cost, 'per_box_inr')} · {formatSaving(recommendation.extra_cost, 'total_inr')} for this order, so it is not the cost recommendation.
               </p>
             ) : null}
           </section>
           <section className="work-panel">
-            <div className="section-intro"><h2>Material Recommendation</h2><p>{recommendedMaterial ?? 'No material could be confirmed.'}</p></div>
+            <div className="section-intro">
+              <h2>Material Recommendation</h2>
+              <p>{keep && boardAlt ? `Keep ${recommendedMaterial} for cost` : (recommendedMaterial ?? 'No material could be confirmed.')}</p>
+            </div>
             <p className="text-sm leading-6 text-secondary">
               {existing ? `Current material: ${existing.materialLabel}. ` : ''}
               {recommendation.material_reason ?? recommendation.explanation}
             </p>
+            {keep && boardAlt ? (
+              <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+                <ResultRow label="Paper-based alternative" value={boardAlt.material_name} />
+                <ResultRow label="Alternative planning cost" value={boardAlt.unit_cost_inr == null ? 'Not confirmed' : formatMoney(boardAlt.unit_cost_inr)} />
+              </dl>
+            ) : null}
+            <div className="mt-4 flex flex-wrap gap-2">
+              <ButtonLink to="/cost" variant="secondary">Open cost comparison</ButtonLink>
+              <ButtonLink to="/optimise" variant="secondary">Open material comparison</ButtonLink>
+            </div>
           </section>
         </div>
       ) : null}

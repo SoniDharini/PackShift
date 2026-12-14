@@ -56,7 +56,32 @@ def test_current_material_already_optimized_when_nothing_is_cheaper(tmp_path: Pa
     assert result["status"] == "already_lowest_cost"
     assert result["recommended_material"]["unit_cost_inr"] == 10
     assert "lowest-cost" in result["message"]
-    assert result["material_reason"].startswith("No better material has been established")
+    assert "No lower-cost material was found" in result["material_reason"]
+    assert result["sustainability_status"] == "already_lowest_cost"
+
+
+def test_plastic_keep_surfaces_paper_alternative(tmp_path: Path) -> None:
+    result = select_material(
+        mug_request(
+            quantity=240,
+            current_packaging={
+                "material_name": "Plastic",
+                "cost_per_box_inr": 12,
+                "dimensions_mm": {"length": 250, "width": 220, "height": 180},
+            },
+        ),
+        load_dataset(write_dataset(tmp_path)),
+        load_policy(),
+    )
+    assert result["decision"] == "keep_existing"
+    assert result["cost_status"] == "already_lowest_cost"
+    assert result["recommended_material"]["unit_cost_inr"] == 12
+    assert result["alternative"] is not None
+    assert result["alternative"]["unit_cost_inr"] > 12
+    assert result["sustainability_status"] == "paper_alternative_available"
+    assert "paper-based" in result["material_reason"].lower()
+    assert "plastic" in result["explanation"].lower()
+    assert "No better material has been established" not in result["material_reason"]
 
 
 def test_cheaper_material_reports_savings(tmp_path: Path) -> None:

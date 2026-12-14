@@ -200,6 +200,8 @@ export interface AutoMaterial {
   order_cost_inr: number | null
   pricing_basis: string | null
   pricing_method: string | null
+  outer_mm?: Axis | null
+  sheet_area_m2?: number | null
 }
 
 export interface AutoResult {
@@ -228,8 +230,17 @@ export async function fetchAutoMaterial(design: PackagingDesign, signal?: AbortS
 
 export async function fetchCostOptimization(design: PackagingDesign, options: OptimizationOptions, signal?: AbortSignal) {
   const result = await post<CostResult>('/api/optimization/cost', optimizationRequest(design, options), signal)
-  if (!Array.isArray(result.market_benchmarks) || !Array.isArray(result.alternatives)) throw new Error('The cost comparison did not return a complete result. Please try again.')
-  return result
+  return {
+    ...result,
+    alternatives: Array.isArray(result.alternatives) ? result.alternatives : [],
+    needs_price: Array.isArray(result.needs_price) ? result.needs_price : [],
+    needs_confirmation: Array.isArray(result.needs_confirmation) ? result.needs_confirmation : [],
+    not_suitable: Array.isArray(result.not_suitable) ? result.not_suitable : [],
+    market_benchmarks: Array.isArray(result.market_benchmarks) ? result.market_benchmarks : [],
+    missing_information: Array.isArray(result.missing_information) ? result.missing_information : [],
+    warnings: Array.isArray(result.warnings) ? result.warnings : [],
+    data_sources: Array.isArray(result.data_sources) ? result.data_sources : [],
+  }
 }
 
 export async function fetchRecommendations(design: PackagingDesign, options: OptimizationOptions, signal?: AbortSignal) {

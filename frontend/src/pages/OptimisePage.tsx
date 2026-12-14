@@ -116,18 +116,28 @@ function MaterialStudy({ design }: { design: PackagingDesign }) {
   )
 }
 
+function displayedOptions(result: RecommendationResult): RecommendationOption[] {
+  if (result.options?.length) return result.options
+  return result.environmental_alternative ? [result.environmental_alternative] : []
+}
+
 function heading(result: RecommendationResult) {
-  if (result.status === 'live_unavailable' || result.research_status === 'unavailable') return 'Live research is unavailable'
+  const options = displayedOptions(result)
+  if (result.status === 'live_unavailable' && !options.length) return 'Live research is unavailable'
   if (result.status === 'already_suitable' || result.material_optimization?.status === 'already_suitable') return 'Keep your current material'
   if (result.status === 'barrier_retained') return 'Keep your current packaging'
-  if (result.options.length) return 'Recommended materials'
+  if (result.status === 'already_lowest_cost' && !options.length) return 'No lower-cost material found'
+  if (options.length) return 'Recommended materials'
   if (result.status === 'no_candidates' || result.material_optimization?.status === 'no_candidates') return 'The search found no options this time'
   return 'No better material established'
 }
 
 function Recommendations({ result, changed, currentMaterial }: { result: RecommendationResult; changed: boolean; currentMaterial: string }) {
   const material = result.material_optimization
-  const failed = result.status === 'live_unavailable' || result.research_status === 'unavailable'
+  const options = displayedOptions(result)
+  const best = options[0]
+  const estimated = material?.estimated_cost ?? best?.unit_cost_inr
+  const failed = result.status === 'live_unavailable' && !options.length
   return (
     <>
       <section className="work-panel">
@@ -138,32 +148,32 @@ function Recommendations({ result, changed, currentMaterial }: { result: Recomme
         {!failed ? (
           <dl className="mt-4 grid gap-4 sm:grid-cols-2">
             <Stat label="Current material" value={material?.current_material || currentMaterial || 'Not entered'} />
-            <Stat label="Recommended material" value={material?.recommended_material || result.options[0]?.material_name || 'No change'} />
-            <Stat label="Estimated cost" value={material?.estimated_cost == null ? 'Not confirmed' : formatMoney(material.estimated_cost)} />
-            <Stat label="Protection note" value={material?.protection_note || result.options[0]?.limitations[0] || 'None listed'} />
+            <Stat label="Recommended material" value={material?.recommended_material || best?.material_name || 'No change'} />
+            <Stat label="Estimated cost" value={estimated == null ? 'Not confirmed' : formatMoney(estimated)} />
+            <Stat label="Protection note" value={material?.protection_note || best?.limitations?.[0] || 'None listed'} />
           </dl>
         ) : null}
         {failed ? <p className="mt-3 text-sm text-secondary">Try again in a moment. Your carton design is unchanged.</p> : null}
-        {result.options.length ? (
+        {options.length ? (
           <ul className="mt-4 grid gap-4 lg:grid-cols-3">
-            {result.options.map((option) => <OptionCard key={option.material_id} option={option} />)}
+            {options.map((option) => <OptionCard key={option.material_id} option={option} />)}
           </ul>
         ) : null}
       </section>
       <details className="work-panel">
         <summary className="cursor-pointer font-semibold">View Details</summary>
         <div className="mt-4 space-y-4 text-sm leading-6 text-secondary">
-          {material?.environmental_advantage ? <p>Environmental evidence: {material.environmental_advantage}</p> : null}
-          {result.cost.not_suitable.length ? (
+          {material?.environmental_advantage || best?.environmental_benefit ? <p>Environmental evidence: {material?.environmental_advantage || best?.environmental_benefit}</p> : null}
+          {result.cost?.not_suitable?.length ? (
             <div>
               <h3 className="font-semibold text-forest">Not suitable</h3>
               <ul className="space-y-1">{result.cost.not_suitable.map((view) => <li key={view.material_id}>{view.material_name}: {view.compatibility.reasons[0]}</li>)}</ul>
             </div>
           ) : null}
-          {(result.sources?.length || result.data_sources.length) ? (
+          {(result.sources?.length || result.data_sources?.length) ? (
             <p>Sources: {(result.sources?.length ? result.sources : result.data_sources.map((source) => source.url || source.name)).join('; ')}.</p>
           ) : null}
-          {result.options.some((option) => option.pricing_basis) ? <p>Price basis: {result.options.map((option) => option.pricing_basis).filter(Boolean).join(' ')}</p> : null}
+          {options.some((option) => option.pricing_basis) ? <p>Price basis: {options.map((option) => option.pricing_basis).filter(Boolean).join(' ')}</p> : null}
         </div>
       </details>
     </>

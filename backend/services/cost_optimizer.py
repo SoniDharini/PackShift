@@ -357,13 +357,20 @@ def summarize(evaluation: Evaluation, policy: dict[str, Any]) -> dict[str, Any]:
         missing.append("A supplier price (board GSM, price per kg and conversion cost, or a price per box).")
     missing.extend(evaluation.requirement["notes"])
     if best:
-        status = "success"
         name = best["record"]["material_name"]
         if saving and saving["direction"] == "increase":
-            message = f"Your current packaging costs less than every suitable option. The cheapest suitable option, {name}, costs ₹{abs(saving['per_box_inr']):.2f} more per box."
+            # Current pack is already cheaper — do not present the board as a cost optimisation win.
+            status = "already_lowest_cost"
+            message = (
+                f"Your current packaging already costs less than every suitable board option. "
+                f"The lowest suitable board estimate is {name} at ₹{best['cost']['unit_cost_inr']:.2f} per box "
+                f"(₹{abs(saving['per_box_inr']):.2f} more than you pay now). No cost saving was found."
+            )
         elif saving and saving["direction"] == "decrease":
+            status = "success"
             message = f"{name} is the lowest-cost suitable material. It could save ₹{saving['per_box_inr']:.2f} per box."
         else:
+            status = "success"
             message = f"{name} is the lowest-cost suitable material."
     elif any(item["compatibility"]["status"] == ELIGIBLE for item in evaluation.items) or not evaluation.items:
         status = "needs_price"

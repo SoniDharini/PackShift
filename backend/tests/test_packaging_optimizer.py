@@ -152,3 +152,18 @@ def test_material_page_keeps_a_cheaper_current_pack(tmp_path: Path) -> None:
     assert result["status"] == "already_lowest_cost"
     assert result["options"] == []
     assert "No lower-cost suitable alternative was found." in result["message"]
+
+
+def test_plastic_balance_does_not_call_a_dearer_board_most_affordable(tmp_path: Path) -> None:
+    dataset = load_dataset(write_dataset(tmp_path))
+    policy = load_policy()
+    # Below every fixture board price so no option is a true cost saving.
+    request = mug_request(current_packaging={"material_name": "Virgin Plastic", "cost_per_box_inr": 3})
+    result = recommend(evaluate(request, dataset, policy), policy, "balanced")
+    assert result["options"]
+    option = result["options"][0]
+    assert "Most Affordable" not in option["labels"]
+    assert "Paper-based alternative" in option["labels"] or "Best Balance" in option["labels"]
+    assert option["savings"]["direction"] == "increase"
+    assert "more than you pay now" in option["explanation"].lower()
+    assert "most affordable" not in option["explanation"].lower()

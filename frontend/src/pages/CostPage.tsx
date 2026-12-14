@@ -53,15 +53,18 @@ function CostStudy({ design }: { design: PackagingDesign }) {
     controller.current = next
     setLoading(true)
     setError(null)
-    updateCommittedFields({ quantity: quantity.trim(), ...(design.existing && price.trim() ? { existingUnitCost: price.trim() } : {}) })
+    setResult(null)
     try {
       const body = await fetchCostOptimization(design, {
+        currentMaterial: design.existing?.materialLabel || design.material.name,
         currentCost: price.trim() ? Number(price) : null,
         quantity: Number(quantity),
       }, next.signal)
       if (next.signal.aborted) return
       setResult(body)
+      updateCommittedFields({ quantity: quantity.trim(), ...(design.existing && price.trim() ? { existingUnitCost: price.trim() } : {}) })
     } catch (caught) {
+      if (caught instanceof DOMException && caught.name === 'AbortError') return
       if (next.signal.aborted) return
       setError(caught instanceof Error ? caught.message : 'The cost comparison is unavailable. Please try again.')
     } finally {
@@ -95,25 +98,36 @@ function CostStudy({ design }: { design: PackagingDesign }) {
 function CostResultView({ result, quantity }: { result: CostResult; quantity: number }) {
   const best = result.recommendation
   const decision = result.cost_optimization
-  const failed = result.status === 'live_unavailable' || result.research_status === 'unavailable'
+  const failed = result.status === 'live_unavailable' && !best && !(result.alternatives?.length)
   const saved = Boolean(result.savings && result.savings.direction === 'decrease')
+  const dearer = result.status === 'already_lowest_cost' || Boolean(result.savings && result.savings.direction === 'increase')
+  const heading = failed
+    ? 'Live research is unavailable'
+    : saved
+      ? 'Lower-cost option found'
+      : dearer
+        ? 'Current pack already lower cost'
+        : best
+          ? 'Lowest suitable board estimate'
+          : 'No priced option established'
   return (
     <>
       <section className="work-panel">
         <div className="section-intro">
-          <h2>{failed ? 'Live research is unavailable' : saved ? 'Lower-cost option found' : best ? 'Cost comparison' : 'No lower-cost option established'}</h2>
+          <h2>{heading}</h2>
           <p>{result.message}</p>
         </div>
         <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Stat label="Current cost per box" value={result.baseline ? formatMoney(result.baseline.cost_per_box_inr) : decision?.current_cost != null ? formatMoney(decision.current_cost) : 'Not entered'} />
-          <Stat label="Estimated optimized cost" value={best?.unit_cost_inr != null ? formatMoney(best.unit_cost_inr) : decision?.recommended_cost != null ? formatMoney(decision.recommended_cost) : 'Not confirmed'} />
-          <Stat label="Potential savings per carton" value={saved ? savingText(result.savings, 'per_box_inr') : 'None established'} />
-          <Stat label={`Potential savings for ${formatNumber(quantity)} boxes`} value={saved ? savingText(result.savings, 'total_inr') : 'None established'} />
+          <Stat label={dearer ? 'Lowest board estimate' : 'Estimated optimized cost'} value={best?.unit_cost_inr != null ? formatMoney(best.unit_cost_inr) : decision?.recommended_cost != null ? formatMoney(decision.recommended_cost) : 'Not confirmed'} />
+          <Stat label="Difference per carton" value={result.savings ? savingText(result.savings, 'per_box_inr') : 'Enter your current cost to compare'} />
+          <Stat label={`Difference for ${formatNumber(quantity)} boxes`} value={result.savings ? savingText(result.savings, 'total_inr') : 'Enter your current cost to compare'} />
         </dl>
         {best ? (
           <div className="mt-4 rounded-lg border border-line p-3 text-sm leading-6">
             <p className="font-semibold">{best.material_name}</p>
             {best.explanation ? <p className="mt-1 text-secondary">{best.explanation}</p> : null}
+            {dearer ? <p className="mt-1 text-secondary">Keep your current packaging for cost. The board above is only the lowest suitable planning estimate among catalogue options.</p> : null}
           </div>
         ) : null}
         {failed ? <p className="mt-3 text-sm text-secondary">Try again in a moment. Your current cost is shown above as recorded, not as a new optimized price.</p> : null}

@@ -14,6 +14,7 @@ more than the policy threshold.
 
 from __future__ import annotations
 
+import re
 from decimal import Decimal
 from typing import Any
 
@@ -26,6 +27,8 @@ from services.dataset_service import MaterialDataset
 from services.material_optimizer import score_candidates
 from services.material_resolver import resolve_material
 from services.packaging_adapter import carton_for
+
+_PLASTIC = re.compile(r"\b(plastic|pet|polymer|poly|hdpe|ldpe|pvc)\b", re.I)
 
 PRESET_IDS = {
     "corrugated_standard": "standard",
@@ -199,11 +202,20 @@ def _result(evaluation: Evaluation, chosen: dict[str, Any] | None, resolution: d
         "already_lowest_cost" if decision == "keep_existing" else
         "estimate_available"
     )
+    entered = (resolution or {}).get("entered_name") or evaluation.current.get("material_name") or ""
+    plastic = bool(_PLASTIC.search(entered))
+    material_reason, sustainability_status = _material_advice(
+        keep_current=keep_current,
+        plastic=plastic,
+        alternative=alternative if keep_current else None,
+        current_cost=current_cost,
+        meaningful=meaningful,
+    )
     return {
         "status": status,
         "decision": decision,
         "message": message,
-        "explanation": _explanation(status, resolution, keep_current),
+        "explanation": _explanation(status, resolution, keep_current, plastic=plastic, alternative=alternative if keep_current else None),
         "cost_status": cost_status,
         "recommended_material": recommendation,
         "alternative": alternative if keep_current else None,
@@ -211,8 +223,8 @@ def _result(evaluation: Evaluation, chosen: dict[str, Any] | None, resolution: d
         "extra_cost": extra,
         "current_unit_cost_inr": current_cost,
         "current_material": resolution,
-        "sustainability_status": "insufficient_evidence",
-        "material_reason": "No better material has been established using the currently available environmental information.",
+        "sustainability_status": sustainability_status,
+        "material_reason": material_reason,
         "alternatives": [_view(item, evaluation) for item in evaluation.items if chosen and item is not chosen and item["cost"].get("unit_cost_inr") is not None][:3],
         "limitations": [
             "Planning rates are prototype assumptions, not supplier quotations.",
@@ -220,6 +232,37 @@ def _result(evaluation: Evaluation, chosen: dict[str, Any] | None, resolution: d
             "Shipping protection has not been tested.",
         ],
     }
+
+
+def _material_advice(
+    *,
+    keep_current: bool,
+    plastic: bool,
+    alternative: dict[str, Any] | None,
+    current_cost: float | None,
+    meaningful: bool,
+) -> tuple[str, str]:
+    """Honest material copy: cost keep ≠ 'no better material' when a paper option exists."""
+    if meaningful:
+        return "A lower-cost suitable material was found among the evaluated options.", "cost_improvement"
+    if keep_current and plastic and alternative and alternative.get("unit_cost_inr") is not None:
+        unit = float(alternative["unit_cost_inr"])
+        current = f"₹{float(current_cost):.2f}" if current_cost is not None else "your current price"
+        return (
+            f"For cost, keep your plastic pack ({current} per carton). "
+            f"{alternative['material_name']} is a paper-based planning alternative at ₹{unit:.2f} per carton, "
+            "but it costs more, so it is not the cost recommendation. "
+            "Use Find Sustainable Material if you want that trade-off.",
+            "paper_alternative_available",
+        )
+    if keep_current:
+        return (
+            "No lower-cost material was found among the evaluated options. Your current pack remains the cost recommendation.",
+            "already_lowest_cost",
+        )
+    if alternative:
+        return f"{alternative['material_name']} is the recommended material from the available options.", "estimate_available"
+    return "No better material has been established using the currently available environmental information.", "insufficient_evidence"
 
 
 def _extra_cost(current: float, alternative: float, quantity: int) -> dict[str, Any] | None:
@@ -257,9 +300,24 @@ def _current_view(evaluation: Evaluation, resolution: dict[str, Any] | None) -> 
     }
 
 
-def _explanation(status: str, resolution: dict[str, Any] | None, keep_current: bool = False) -> str:
+def _explanation(
+    status: str,
+    resolution: dict[str, Any] | None,
+    keep_current: bool = False,
+    *,
+    plastic: bool = False,
+    alternative: dict[str, Any] | None = None,
+) -> str:
     if keep_current or status == "already_lowest_cost":
-        return "Your current carton already meets the size requirements. The other options use planning rates and cost more, so they are shown only as alternatives."
+        if plastic and alternative and alternative.get("unit_cost_inr") is not None:
+            return (
+                "Your current plastic pack is kept for cost because board planning rates are higher. "
+                f"{alternative['material_name']} is shown as a paper-based alternative, not as a cost saving."
+            )
+        return (
+            "Your current carton already meets the size requirements for this product. "
+            "Other board options use planning rates and cost more, so they are shown only as alternatives."
+        )
     if status == "already_optimized":
         return "Your existing material meets the available packaging requirements, and no better suitable alternative was found."
     if status == "insufficient_data":

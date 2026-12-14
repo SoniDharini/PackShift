@@ -165,9 +165,10 @@ def _run(body: OptimizationRequest, dataset: MaterialDataset, build: Callable[..
         payload = _payload(body)
         from services.packaging_optimizer import _use_live_research, overlay_market_result
 
-        live = include_boards and _use_live_research(payload)
-        if include_boards and not live:
+        # Always attach priced planning boards so cost/material stay accurate without Groq.
+        if include_boards:
             payload = _with_planning_boards(payload, dataset)
+        live = include_boards and _use_live_research(payload)
         evaluation = evaluate(payload, dataset, policy)
         result = build(evaluation, policy)
         if live:
