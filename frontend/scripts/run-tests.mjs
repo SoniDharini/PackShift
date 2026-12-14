@@ -1,26 +1,41 @@
-import { readdir } from 'node:fs/promises'
+import { rm, readdir, access } from 'node:fs/promises'
 import { spawn } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const frontendRoot = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
-const testsDir = path.join(frontendRoot, 'tests')
-const files = (await readdir(testsDir))
-  .filter((name) => name.endsWith('.test.ts'))
-  .map((name) => path.join('tests', name))
+const outDir = path.join(frontendRoot, '.test-dist')
+const testsOutDir = path.join(outDir, 'tests')
+const tscBin = path.join(frontendRoot, 'node_modules', 'typescript', 'bin', 'tsc')
 
-if (files.length === 0) {
-  console.error(`No *.test.ts files found in ${testsDir}`)
+function run(command, args) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, { stdio: 'inherit', cwd: frontendRoot, shell: false })
+    child.on('error', reject)
+    child.on('exit', (code, signal) => {
+      if (signal) reject(new Error(`killed by ${signal}`))
+      else resolve(code ?? 1)
+    })
+  })
+}
+
+await rm(outDir, { recursive: true, force: true })
+
+const compileCode = await run(process.execPath, [tscBin, '-p', 'tsconfig.test.json'])
+if (compileCode !== 0) process.exit(compileCode)
+
+try {
+  await access(testsOutDir)
+} catch {
+  console.error(`Expected compiled tests at ${testsOutDir}, but the folder is missing.`)
   process.exit(1)
 }
 
-const major = Number(process.versions.node.split('.')[0])
-const args = major >= 22
-  ? ['--experimental-strip-types', '--test', ...files]
-  : ['--test', ...files]
+const compiled = (await readdir(testsOutDir)).filter((name) => name.endsWith('.test.js'))
+if (compiled.length === 0) {
+  console.error(`No compiled *.test.js files found in ${testsOutDir}`)
+  process.exit(1)
+}
 
-const child = spawn(process.execPath, args, { stdio: 'inherit', cwd: frontendRoot })
-child.on('exit', (code, signal) => {
-  if (signal) process.kill(process.pid, signal)
-  process.exit(code ?? 1)
-})
+const testCode = await run(process.execPath, ['--test', ...compiled.map((name) => path.join(testsOutDir, name))])
+process.exit(testCode)

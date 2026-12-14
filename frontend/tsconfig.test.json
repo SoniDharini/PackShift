@@ -4,13 +4,22 @@
     "lib": ["ES2023", "DOM"],
     "module": "nodenext",
     "moduleResolution": "nodenext",
-    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
     "types": ["node"],
     "skipLibCheck": true,
-    "noEmit": true,
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "outDir": ".test-dist",
+    "rootDir": ".",
+    "noEmit": false
   },
-  "include": ["tests", "src/vite-env.d.ts"]
+  "include": [
+    "tests/**/*.ts",
+    "src/lib/**/*.ts",
+    "src/services/**/*.ts",
+    "src/types/**/*.ts",
+    "src/i18n/localize.ts",
+    "src/vite-env.d.ts"
+  ]
 }
