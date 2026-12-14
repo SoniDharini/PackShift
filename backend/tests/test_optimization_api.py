@@ -178,6 +178,31 @@ def test_material_search(api: TestClient) -> None:
     assert {item["material_id"] for item in body["materials"]} == {"fixture_5ply_recycled", "fixture_5ply_mixed", "fixture_5ply_kraft"}
 
 
+def test_planning_boards_do_not_block_live_research_gate(api: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Boards must be attached only after the live gate, or Groq never runs."""
+    import services.packaging_optimizer as packaging_optimizer
+
+    calls: list[bool] = []
+
+    def fake_live(payload: dict[str, Any]) -> bool:
+        priced = any(
+            row.get("price_per_m2_inr") or row.get("quoted_price_per_box_inr") or row.get("price_per_kg_inr")
+            for row in payload.get("candidate_materials") or []
+        )
+        calls.append(priced)
+        return not priced
+
+    monkeypatch.setattr(packaging_optimizer, "_use_live_research", fake_live)
+    monkeypatch.setattr(
+        packaging_optimizer,
+        "overlay_market_result",
+        lambda result, *_a, **_k: {**result, "sources": ["https://example.test"], "recommendation_method": "groq_live_search"},
+    )
+    body = api.post("/api/optimization/cost", json=mug_request(candidate_materials=[])).json()
+    assert calls == [False], "live gate saw planning-board prices (boards were injected too early)"
+    assert any(source.get("url") == "https://example.test" for source in body.get("data_sources") or [])
+
+
 def test_service_failure_does_not_break_packaging_generation(api: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     def broken(*_args: Any, **_kwargs: Any) -> Any:
         raise RuntimeError("boom")
